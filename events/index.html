@@ -20,7 +20,7 @@ setTimeout(function(){ if(!window.__ppBooted){ window.__ppErr.push("App did not 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PP Billing">
-<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-27b";
+<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-27c";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 
 <style>
@@ -2562,7 +2562,7 @@ const dmy = day => { const [y,m,d]=day.split("-"); return d+"-"+m+"-"+y; };
 
 /* ---------- storage ---------- */
 const KEY="ppEventPOS.v1";
-let S = {settings:{event:"Papa Pita Pop-up", printKot:true, kotCopies:1, printBill:true, method:"rawbt", pin:"", cols:32, cutter:false}, day:today(), token:0, orders:[], queue:[]};
+let S = {settings:{event:"Papa Pita Pop-up", printKot:true, kotCopies:1, printBill:true, method:"rawbt", pin:"", cols:32, cutter:false, billSeparate:true}, day:today(), token:0, orders:[], queue:[]};
 let LS=null; try{ LS=window.localStorage; LS.getItem("x"); }catch(e){ LS=null; }
 try{ const raw=LS&&LS.getItem(KEY); if(raw){ const o=JSON.parse(raw); S=Object.assign(S,o); S.settings=Object.assign({event:"Papa Pita Pop-up",printKot:true,kotCopies:1,printBill:true,method:"rawbt",pin:"",cols:32},o.settings||{}); } }catch(e){}
 const save = () => { try{ if(LS) LS.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -2699,9 +2699,12 @@ function completeOrder(){
   S.orders.push(o); S.queue.push(o.id); save();
   cart=[]; pay={mode:pay.mode,recv:""};
   renderAll(); sync();
-  printOrder(o, S.settings.printKot, S.settings.printBill);
-  openSheet("done","Order placed",`<div class="tok"><span class="cap">TOKEN</span><span class="n">${o.token}</span><span class="cap">${inr(o.total)} · ${o.mode}${o.mode==="Cash"&&o.change?` · return ${inr(o.change)}`:""}</span></div>
-    <p class="hint" style="text-align:center">KOT and bill were sent to the printer. If nothing printed, use Reprint.</p>`,
+  const split = S.settings.billSeparate && S.settings.printKot && S.settings.printBill && !S.settings.cutter;
+  printOrder(o, S.settings.printKot, split ? false : S.settings.printBill);
+  const tokHTML = `<div class="tok"><span class="cap">TOKEN</span><span class="n">${o.token}</span><span class="cap">${inr(o.total)} · ${o.mode}${o.mode==="Cash"&&o.change?` · return ${inr(o.change)}`:""}</span></div>`;
+  if(split) openSheet("done","Order placed", tokHTML+`<p class="hint" style="text-align:center"><b>1.</b> Tear off the KOT for the kitchen. <b>2.</b> Then print the bill.</p>`,
+    `<button class="btn" data-billnow="${o.id}">Print bill</button><div class="btns" style="margin-top:10px"><button class="btn ghost" data-reprint="${o.id}" data-what="kot">Reprint KOT</button><button class="btn ghost" data-close>New order</button></div>`);
+  else openSheet("done","Order placed", tokHTML+`<p class="hint" style="text-align:center">KOT and bill were sent to the printer. If nothing printed, use Reprint.</p>`,
     `<div class="btns"><button class="btn ghost" data-reprint="${o.id}" data-what="both">Reprint</button><button class="btn" data-close>New order</button></div>`);
 }
 
@@ -2798,7 +2801,7 @@ function sendToPrinter(d){
   const url="intent:base64,"+btoa(bin)+"#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;";
   const a=document.createElement("a"); a.href=url; a.target="_top"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
 }
-function printOrder(o,kot,bill){ if(!kot&&!bill) return; sendToPrinter(buildDoc(o,kot,bill)); }
+function printOrder(o,kot,bill){ if(!kot&&!bill) return; const d=buildDoc(o,kot,bill); if(kot&&!bill&&!S.settings.cutter) d.feed(3); sendToPrinter(d); }
 window.__pp = {buildDoc, kotDoc, billDoc, Doc, S:()=>S};
 
 /* ---------- orders & summary ---------- */
@@ -2853,6 +2856,7 @@ function openSettings(){
     <label class="lbl">How to print</label>
     <div class="seg"><button data-meth="rawbt" aria-pressed="${st.method==="rawbt"}">RawBT app</button><button data-meth="dialog" aria-pressed="${st.method==="dialog"}">Phone print</button></div>
     <p class="hint">${st.method==="rawbt"?"Install the free <b>RawBT</b> app from the Play Store, pair your Bluetooth printer inside RawBT once, and every print goes straight to it.":"Uses Android's own print screen. Slower, only for printers with an Android print plug-in."}</p>
+    <div class="set"><p>Print bill separately<small>KOT prints first; tear it, then tap Print bill</small></p><button class="tg" data-tg="billSeparate" aria-pressed="${!!st.billSeparate}" aria-label="Print bill separately"></button></div>
     <div class="set"><p>Printer has an auto-cutter<small>Leave off for small Bluetooth printers (tear by hand)</small></p><button class="tg" data-tg="cutter" aria-pressed="${!!st.cutter}" aria-label="Auto-cutter"></button></div>
     <div class="btns" style="margin-top:10px"><button class="btn ghost" data-test>Test print</button><button class="btn ghost" data-testkb>Test KOT + bill</button></div>
     ${WEB?"":`<label class="lbl" for="sPin">Sales sheet PIN</label><input class="inp" id="sPin" inputmode="numeric" maxlength="8" value="${esc(st.pin)}" placeholder="PIN from the setup" autocomplete="off">`}
@@ -2951,6 +2955,7 @@ document.addEventListener("click", e=>{
   if(ds.recv){ pay.cust=($("#cust")||{}).value||""; pay.recv=ds.recv; openCharge(); return; }
   if(ds.paid!==undefined){ completeOrder(); return; }
   if(ds.close!==undefined){ closeSheet(); return; }
+  if(ds.billnow){ const o=S.orders.find(x=>x.id===ds.billnow); if(o) printOrder(o,false,true); t.textContent="Print bill again"; t.classList.add("ghost"); const nb=document.querySelector('.sheet [data-close]'); if(nb){ nb.classList.remove("ghost"); nb.textContent="Done · New order"; } return; }
   if(ds.reprint){ const o=S.orders.find(x=>x.id===ds.reprint); if(o) printOrder(o, ds.what!=="bill", ds.what!=="kot"); toast("Sent to printer"); return; }
   if(ds.void){ openVoid(ds.void); return; }
   if(ds.voidok){ const o=S.orders.find(x=>x.id===ds.voidok); o.status="Void"; o.voidAt=nowTime(); if(!S.queue.includes(o.id)) S.queue.push(o.id); save(); sync(); renderHeader(); openOrders(); toast("Token #"+o.token+" voided"); return; }
@@ -2971,6 +2976,7 @@ document.addEventListener("click", e=>{
     st.printKot=$('[data-tg="printKot"]').getAttribute("aria-pressed")==="true";
     st.printBill=$('[data-tg="printBill"]').getAttribute("aria-pressed")==="true";
     st.cutter=$('[data-tg="cutter"]').getAttribute("aria-pressed")==="true";
+    st.billSeparate=$('[data-tg="billSeparate"]').getAttribute("aria-pressed")==="true";
     const kc=document.querySelector('[data-kc][aria-pressed="true"]'); st.kotCopies=kc?+kc.dataset.kc:1;
     if($("#sPin")) st.pin=$("#sPin").value.trim(); save(); closeSheet(); renderAll(); sync(); toast("Settings saved"); return; }
   if(t.id==="bOrders"){ openOrders(); return; }
