@@ -20,7 +20,7 @@ setTimeout(function(){ if(!window.__ppBooted){ window.__ppErr.push("App did not 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PP Billing">
-<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-27a";
+<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-27b";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 
 <style>
@@ -2562,7 +2562,7 @@ const dmy = day => { const [y,m,d]=day.split("-"); return d+"-"+m+"-"+y; };
 
 /* ---------- storage ---------- */
 const KEY="ppEventPOS.v1";
-let S = {settings:{event:"Papa Pita Pop-up", printKot:true, kotCopies:1, printBill:true, method:"rawbt", pin:"", cols:32}, day:today(), token:0, orders:[], queue:[]};
+let S = {settings:{event:"Papa Pita Pop-up", printKot:true, kotCopies:1, printBill:true, method:"rawbt", pin:"", cols:32, cutter:false}, day:today(), token:0, orders:[], queue:[]};
 let LS=null; try{ LS=window.localStorage; LS.getItem("x"); }catch(e){ LS=null; }
 try{ const raw=LS&&LS.getItem(KEY); if(raw){ const o=JSON.parse(raw); S=Object.assign(S,o); S.settings=Object.assign({event:"Papa Pita Pop-up",printKot:true,kotCopies:1,printBill:true,method:"rawbt",pin:"",cols:32},o.settings||{}); } }catch(e){}
 const save = () => { try{ if(LS) LS.setItem(KEY, JSON.stringify(S)); }catch(e){} };
@@ -2713,7 +2713,8 @@ function Doc(cols){
   const b=[]; const T={cols, txt:[]};
   const push=(...a)=>a.forEach(x=>b.push(x));
   const str=s=>{ for(const ch of ascii(s)) b.push(ch.charCodeAt(0)); };
-  T.init=()=>{push(0x1B,0x40,0x1B,0x74,0x00);return T;};
+  T.init=()=>{ for(let i=0;i<48;i++) b.push(0x00); push(0x1B,0x40,0x1B,0x74,0x00); return T; };
+  T.reset=()=>{push(0x1B,0x40,0x1B,0x74,0x00);return T;};
   T.align=a=>{push(0x1B,0x61,a==="c"?1:a==="r"?2:0);return T;};
   T.bold=on=>{push(0x1B,0x45,on?1:0);return T;};
   T.size=(w,h)=>{push(0x1D,0x21,((w-1)<<4)|(h-1));return T;};
@@ -2721,7 +2722,7 @@ function Doc(cols){
   const centerTxt=(s,w)=>{ const p=Math.max(0,Math.floor((w-s.length)/2)); return " ".repeat(p)+s; };
   T.rule=(ch)=>T.line((ch||"-").repeat(cols));
   T.feed=n=>{ for(let i=0;i<n;i++){ push(0x0A); T.txt.push(""); } return T; };
-  T.cut=()=>{ push(0x1D,0x56,0x42,0x00); return T; };
+  T.cut=()=>{ if(S.settings.cutter) push(0x1D,0x56,0x42,0x00); else { push(0x0A,0x0A); T.txt.push("- - - - - - - - tear here - - - - - - - -"); } return T; };
   T.raster=(bits,wpx,hpx)=>{ const bw=Math.ceil(wpx/8); push(0x1D,0x76,0x30,0x00,bw&255,bw>>8,hpx&255,hpx>>8); for(const x of bits) b.push(x); push(0x0A); T.txt.push("[ QR code ]"); return T; };
   T.bytes=()=>Uint8Array.from(b);
   return T;
@@ -2735,6 +2736,7 @@ function qrRaster(text,scale){
   return {bits,w:px,h:px};
 }
 function kotDoc(o,d){
+  d.reset();
   const c=d.cols;
   d.align("c").bold(1).size(2,2).line("KOT",{center:true,big:true}).size(1,1).bold(0);
   d.bold(1).size(2,2).line("TOKEN "+o.token,{center:true,big:true}).size(1,1).bold(0);
@@ -2751,6 +2753,7 @@ function kotDoc(o,d){
   d.rule().line(lr("Items", String(o.items.reduce((s,i)=>s+i.qty,0)), c)).feed(3).cut();
 }
 function billDoc(o,d){
+  d.reset();
   const c=d.cols, nameW=c-13;
   d.align("c").bold(1).size(2,2).line(BIZ.name,{center:true,big:true}).size(1,1).bold(0);
   d.line(BIZ.tag,{center:true}).line(BIZ.legal,{center:true}).line("Ph: "+BIZ.phone,{center:true}).line(o.event,{center:true}).align("l");
@@ -2850,7 +2853,8 @@ function openSettings(){
     <label class="lbl">How to print</label>
     <div class="seg"><button data-meth="rawbt" aria-pressed="${st.method==="rawbt"}">RawBT app</button><button data-meth="dialog" aria-pressed="${st.method==="dialog"}">Phone print</button></div>
     <p class="hint">${st.method==="rawbt"?"Install the free <b>RawBT</b> app from the Play Store, pair your Bluetooth printer inside RawBT once, and every print goes straight to it.":"Uses Android's own print screen. Slower, only for printers with an Android print plug-in."}</p>
-    <div class="btns" style="margin-top:10px"><button class="btn ghost" data-test>Test print</button></div>
+    <div class="set"><p>Printer has an auto-cutter<small>Leave off for small Bluetooth printers (tear by hand)</small></p><button class="tg" data-tg="cutter" aria-pressed="${!!st.cutter}" aria-label="Auto-cutter"></button></div>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost" data-test>Test print</button><button class="btn ghost" data-testkb>Test KOT + bill</button></div>
     ${WEB?"":`<label class="lbl" for="sPin">Sales sheet PIN</label><input class="inp" id="sPin" inputmode="numeric" maxlength="8" value="${esc(st.pin)}" placeholder="PIN from the setup" autocomplete="off">`}
     <label class="lbl">Google Sheet</label>
     <p class="hint" style="margin-top:0">${S.queue.length?`<b>${S.queue.length} order(s) waiting to sync.</b> `:"All orders synced. "}<button class="chip" data-syncnow style="height:32px">Sync now</button> <span id="syncMsg"></span></p>
@@ -2955,6 +2959,7 @@ document.addEventListener("click", e=>{
   if(ds.tg){ t.setAttribute("aria-pressed", t.getAttribute("aria-pressed")!=="true"); return; }
   if(ds.kc){ t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b===t)); return; }
   if(ds.meth){ S.settings.method=ds.meth; if(isMgr()) S.settings.event=$("#sEvent").value.trim()||S.settings.event; save(); openSettings(); return; }
+  if(ds.testkb!==undefined){ const o={id:"TEST", day:today(), time:nowTime(), event:S.settings.event, token:0, items:[{id:"p-ogf",n:"OG Falafel Pita",opt:"",dp:false,note:"Test note",qty:1,unit:350,amt:350},{id:"d-w",n:"Bottled Water",opt:"",dp:false,note:"",qty:1,unit:20,amt:20}], total:370, mode:"Cash", recv:370, change:0, customer:"TEST", status:"Paid", by:staffName()}; sendToPrinter(buildDoc(o,true,true)); toast("Sample KOT + bill sent"); return; }
   if(ds.test!==undefined){ const d=Doc(S.settings.cols||32).init(); d.align("c").bold(1).size(2,2).line("PAPA PITA",{center:true,big:true}).size(1,1).bold(0).line("Printer test - "+nowTime(),{center:true}).line("If you can read this, you're set!",{center:true}); const r=qrRaster(upiLink(1,0),5); d.raster(r.bits,r.w,r.h).line("Sample UPI QR (Rs. 1)",{center:true}).align("l").feed(3).cut(); sendToPrinter(d); return; }
   if(ds.syncnow!==undefined){ if($("#sPin")) { S.settings.pin=$("#sPin").value.trim(); save(); } sync(true); return; }
   if(ds.signout!==undefined){ const n=S.queue.length; S.auth=null; save(); closeSheet(); showLogin(n?n+" order(s) not synced yet — they'll sync after the next sign-in.":""); return; }
@@ -2965,6 +2970,7 @@ document.addEventListener("click", e=>{
     const st=S.settings; if(isMgr()) st.event=$("#sEvent").value.trim()||st.event||"Papa Pita Pop-up";
     st.printKot=$('[data-tg="printKot"]').getAttribute("aria-pressed")==="true";
     st.printBill=$('[data-tg="printBill"]').getAttribute("aria-pressed")==="true";
+    st.cutter=$('[data-tg="cutter"]').getAttribute("aria-pressed")==="true";
     const kc=document.querySelector('[data-kc][aria-pressed="true"]'); st.kotCopies=kc?+kc.dataset.kc:1;
     if($("#sPin")) st.pin=$("#sPin").value.trim(); save(); closeSheet(); renderAll(); sync(); toast("Settings saved"); return; }
   if(t.id==="bOrders"){ openOrders(); return; }
