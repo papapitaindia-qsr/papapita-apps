@@ -20,7 +20,7 @@ setTimeout(function(){ if(!window.__ppBooted){ window.__ppErr.push("App did not 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PP Billing">
-<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-28a";
+<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-28b";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 
 <style>
@@ -2508,7 +2508,8 @@ const MENU = [
     {id:"p-cbc", n:"Chilli Butter Cottage Cheese Pita", p:400, v:1},
     {id:"p-trm", n:"Truffle Mushroom Pita", p:400, v:1},
     {id:"p-tdt", n:"Tandoori Tikka Pita", p:400, opt:[{n:"Paneer",v:1},{n:"Chicken",v:0}]},
-    {id:"p-bfc", n:"Buttermilk Fried Chicken Pita", p:400, v:0}
+    {id:"p-ckp", n:"Chicken Keema Pita", p:400, v:0},
+    {id:"p-mkp", n:"Mutton Keema Pita", p:450, v:0}
   ]},
   {id:"bowls", name:"Meal Bowls", dp:true, items:[
     {id:"b-fal", n:"Falafel Bowl", p:400, v:1},
@@ -2520,13 +2521,6 @@ const MENU = [
   {id:"mezze", name:"Mezze", note:"Served with pita, olive dip & salads", items:[
     {id:"m-hb", n:"Hummus Beiruti", p:250, opt:[{n:"Paneer",v:1,p:250},{n:"Chicken",v:0,p:300}]},
     {id:"m-hf", n:"Hummus & Falafel", p:300, v:1}
-  ]},
-  {id:"fries", name:"Fries", items:[
-    {id:"f-pp", n:"Peri Peri Fries", p:250, v:1},
-    {id:"f-zt", n:"Za'atar Fries", p:300, v:1},
-    {id:"f-su", n:"Sauced Up Fries", p:300, v:1},
-    {id:"f-ff", n:"Fries with Falafel", p:350, v:1},
-    {id:"f-fc", n:"Fries with Chicken", p:380, v:0}
   ]},
   {id:"bev", name:"Beverages", items:[
     {id:"d-kbl", n:"Kiwi Berry Lemonade", p:250, v:1},
