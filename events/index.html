@@ -20,7 +20,7 @@ setTimeout(function(){ if(!window.__ppBooted){ window.__ppErr.push("App did not 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PP Billing">
-<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026-11-28b";
+<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026.11.28c";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 
 <style>
@@ -125,6 +125,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .seg{display:flex;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
 .seg button{flex:1;height:50px;font-family:Chunky,sans-serif;font-size:18px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.seg.disc button{height:44px;font-size:16px}
+.discrow{display:flex;justify-content:space-between;margin-top:8px;font-weight:700;font-size:14px;color:#1a7f37}
 .big{font-family:Chunky,sans-serif;font-size:44px;line-height:1;text-align:center;margin:6px 0 2px}
 .cap{text-align:center;font-size:13px;color:var(--mut);font-weight:700}
 .qr{display:grid;place-items:center;margin:12px auto 6px;width:236px;height:236px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px}
@@ -2663,7 +2665,11 @@ function openNote(ix){
 }
 
 /* ---------- payment ---------- */
-let pay={mode:"upi",recv:""};
+// Sheet copy: discount shown next to the customer name (Total column is already after discount)
+function sheetRow(o){ if(!o.disc) return o; const t=o.discPct+"% off (-Rs "+o.disc+", MRP Rs "+o.sub+")"; return Object.assign({},o,{customer:(o.customer?o.customer+" · ":"")+t}); }
+let pay={mode:"upi",recv:"",disc:0};
+const DISCOUNTS=[0,5,10,15];
+const discAmt=sub=>Math.round(sub*(pay.disc||0)/100);
 function upiLink(amount,token){
   return "upi://pay?pa="+BIZ.upiId+"&pn="+encodeURIComponent(BIZ.payee)+"&am="+amount.toFixed(2)+"&cu=INR&tn="+encodeURIComponent("Papa Pita T"+token)+(BIZ.upiRef?"&tr="+encodeURIComponent(BIZ.upiRef):"")+(BIZ.upiMcc?"&mc="+BIZ.upiMcc:"");
 }
@@ -2671,28 +2677,31 @@ function qrImg(text){ try{ const q=qrcode(0,"M"); q.addData(text); q.make(); ret
 function nextToken(){ if(S.day!==today()){ S.day=today(); S.token=0; } return S.token+1; }
 function openCharge(){
   if(!cart.length) return;
-  const tot=cartTotal(), tk=nextToken();
+  const sub=cartTotal(), dsc=discAmt(sub), tot=sub-dsc, tk=nextToken();
   const recv=Number(pay.recv)||0, change=recv-tot;
+  const discHTML = `<label class="lbl">Discount</label><div class="seg disc" role="group" aria-label="Discount">${DISCOUNTS.map(d=>`<button data-disc="${d}" aria-pressed="${(pay.disc||0)===d}">${d?d+"%":"None"}</button>`).join("")}</div>
+    ${dsc?`<div class="discrow"><span>Subtotal ${inr(sub)}</span><span>${pay.disc}% off − ${inr(dsc)}</span></div>`:""}`;
   const upiBody = `<div class="big">${inr(tot)}</div><p class="cap">Token #${tk}</p><p class="hint" style="text-align:center">The UPI QR with this amount prints on the bill. Customer scans the bill to pay. Check the soundbox or merchant app before handing over the food.</p>`;
   const cashBody = `<div class="big">${inr(tot)}</div><p class="cap">Token #${tk}</p><label class="lbl" for="recv">Cash received</label><input class="inp" id="recv" inputmode="numeric" pattern="[0-9]*" value="${esc(pay.recv)}" placeholder="${tot}" autocomplete="off">
     <div class="quick">${[tot,Math.ceil(tot/100)*100,500,1000,2000].filter((v,i,a)=>v>=tot&&a.indexOf(v)===i).slice(0,4).map(v=>`<button class="chip" data-recv="${v}">${v===tot?"Exact":inr(v)}</button>`).join("")}</div>
     <div class="change"><span style="font-weight:800">Change to return</span><b id="chg">${recv?(change>=0?inr(change):"Short "+inr(-change)):"—"}</b></div>`;
   openSheet("pay","Payment",`<div class="seg" role="group" aria-label="Payment mode"><button data-mode="upi" aria-pressed="${pay.mode==="upi"}">UPI</button><button data-mode="cash" aria-pressed="${pay.mode==="cash"}">Cash</button></div>
+    <div style="margin-top:12px">${discHTML}</div>
     <div style="margin-top:12px">${pay.mode==="upi"?upiBody:cashBody}</div>
     <label class="lbl" for="cust">Customer name (optional)</label><input class="inp" id="cust" maxlength="30" autocomplete="off" value="${esc(pay.cust||"")}">`,
     `<button class="btn green" data-paid>${pay.mode==="upi"?"Print KOT & Bill":"Paid · Print KOT & Bill"}</button>`);
 }
 function completeOrder(){
-  const tot=cartTotal(); const tk=nextToken();
+  const sub=cartTotal(), dsc=discAmt(sub), tot=sub-dsc; const tk=nextToken();
   const cust = ($("#cust")&&$("#cust").value.trim())||"";
   const recv = pay.mode==="cash" ? (Number(($("#recv")||{}).value)||tot) : 0;
   if(pay.mode==="cash" && recv<tot){ toast("Cash received is less than the total"); return; }
   S.token = tk;
   const o = { id: S.day.replace(/-/g,"")+"-"+tk+"-"+Math.random().toString(36).slice(2,6), day:S.day, time:nowTime(), event:S.settings.event, token:tk,
     items: cart.map(l=>({id:l.id, n:ITEMS[l.id].n, opt:l.opt, dp:l.dp, note:l.note, qty:l.qty, unit:unitPrice(l), amt:unitPrice(l)*l.qty, cat:ITEMS[l.id].cat})),
-    total:tot, mode:pay.mode==="upi"?"UPI":"Cash", recv:recv, change: pay.mode==="cash"? recv-tot : 0, customer:cust, status:"Paid", by:staffName() };
+    total:tot, mode:pay.mode==="upi"?"UPI":"Cash", recv:recv, change: pay.mode==="cash"? recv-tot : 0, customer:cust, status:"Paid", by:staffName(), sub:sub, disc:dsc, discPct:dsc?pay.disc:0 };
   S.orders.push(o); S.queue.push(o.id); save();
-  cart=[]; pay={mode:pay.mode,recv:""};
+  cart=[]; pay={mode:pay.mode,recv:"",disc:0};
   renderAll(); sync();
   const split = S.settings.billSeparate && S.settings.printKot && S.settings.printBill && !S.settings.cutter;
   printOrder(o, S.settings.printKot, split ? false : S.settings.printBill);
@@ -2768,6 +2777,7 @@ function billDoc(o,d){
     if(it.dp) d.line("  + Double protein");
   });
   d.rule();
+  if(o.disc){ d.line(lr("Subtotal","Rs. "+o.sub.toLocaleString("en-IN"),c)); d.line(lr("Discount ("+o.discPct+"%)","- Rs. "+o.disc.toLocaleString("en-IN"),c)); }
   d.bold(1).size(1,2).line(lr("TOTAL","Rs. "+o.total.toLocaleString("en-IN"),c)).size(1,1).bold(0);
   d.line(lr("Payment", o.mode, c));
   if(o.mode==="Cash"){ d.line(lr("Cash received","Rs. "+o.recv,c)); d.line(lr("Change","Rs. "+o.change,c)); }
@@ -2875,7 +2885,7 @@ function sync(manual){
   if(syncing || !S.queue.length){ if(manual) setSyncMsg(S.queue.length?"Syncing…":"Everything is synced."); renderHeader(); return; }
   if(!S.settings.pin){ if(manual) setSyncMsg("Enter the PIN first."); renderHeader(); return; }
   syncing=true;
-  const batch = S.queue.slice(0,20).map(id=>S.orders.find(o=>o.id===id)).filter(Boolean);
+  const batch = S.queue.slice(0,20).map(id=>S.orders.find(o=>o.id===id)).filter(Boolean).map(sheetRow);
   google.script.run.withSuccessHandler(res=>{
     syncing=false;
     if(res && res.ok){ S.queue = S.queue.filter(id=>!res.saved.includes(id)); save(); if(manual) setSyncMsg("Synced ✓"); if(S.queue.length) setTimeout(sync,500); }
@@ -2887,7 +2897,7 @@ async function syncWeb(manual){
   if(syncing || !S.queue.length){ if(manual) setSyncMsg(S.queue.length?"Syncing…":"Everything is synced."); renderHeader(); return; }
   if(!authed()){ renderHeader(); return; }
   syncing=true;
-  const batch = S.queue.slice(0,20).map(id=>S.orders.find(o=>o.id===id)).filter(Boolean);
+  const batch = S.queue.slice(0,20).map(id=>S.orders.find(o=>o.id===id)).filter(Boolean).map(sheetRow);
   try{
     const res = await api({action:"logOrders", token:S.auth.token, orders:batch});
     syncing=false;
@@ -2946,6 +2956,7 @@ document.addEventListener("click", e=>{
   if(ds.notesave!==undefined){ const l=cart[+ds.notesave]; l.note = ds.clearnote? "" : $("#noteIn").value.trim().slice(0,60); mergeLines(); closeSheet(); renderAll(); if(window.innerWidth<900) openCartSheet(); return; }
   if(ds.clear!==undefined){ cart=[]; closeSheet(); renderAll(); return; }
   if(ds.charge!==undefined){ pay.recv=""; pay.cust=""; openCharge(); return; }
+  if(ds.disc!==undefined){ pay.cust=($("#cust")||{}).value||""; pay.recv=($("#recv")||{}).value||""; pay.disc=Number(ds.disc)||0; openCharge(); return; }
   if(ds.mode){ pay.cust=($("#cust")||{}).value||""; pay.mode=ds.mode; openCharge(); return; }
   if(ds.recv){ pay.cust=($("#cust")||{}).value||""; pay.recv=ds.recv; openCharge(); return; }
   if(ds.paid!==undefined){ completeOrder(); return; }
