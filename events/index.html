@@ -20,7 +20,7 @@ setTimeout(function(){ if(!window.__ppBooted){ window.__ppErr.push("App did not 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PP Billing">
-<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026.11.28d";
+<script>window.PP_API="https://script.google.com/macros/s/AKfycbxyh_to2SCbbp-j5tuMCb-Z9ynFI-JDILVZC-IlRL8m530mI8l-gzMdXQEJgCAr9H_x/exec";window.PP_VERSION="2026.11.30a";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 
 <style>
@@ -150,6 +150,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .oc .a{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border:2px solid var(--ink)}
 .pill.upi{background:var(--sky)}.pill.cash{background:#FFE08A}.pill.void{background:var(--red);color:#fff}
+.hrs{display:flex;gap:4px;align-items:flex-end;margin:4px 0 6px}.hb{flex:1;max-width:36px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}.hb i{display:block;width:100%;background:var(--or,#F1593B);border:2px solid var(--ink);border-radius:6px 6px 2px 2px}.hb b{font-size:12px}.hb span{color:#555}
+.it td.n+td.n{padding-left:10px;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .st{background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px}
 .st span{display:block;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
@@ -2566,7 +2568,8 @@ const save = () => { try{ if(LS) LS.setItem(KEY, JSON.stringify(S)); }catch(e){}
 const WEB = !!window.PP_API;
 if(!S.auth) S.auth=null;
 const authed = () => !WEB || (S.auth && S.auth.token && S.auth.exp > Date.now());
-const isMgr = () => !WEB || (S.auth && S.auth.role==="Manager");
+const isMgr = () => !WEB || (S.auth && (S.auth.role==="Manager"||S.auth.role==="Owner"));
+const mine = o => !WEB || isMgr() || o.by===staffName();
 const staffName = () => WEB ? (S.auth&&S.auth.name||"") : "";
 async function api(payload){
   const r = await fetch(window.PP_API, {method:"POST", body:JSON.stringify(payload), redirect:"follow"});
@@ -2810,7 +2813,7 @@ function printOrder(o,kot,bill){ if(!kot&&!bill) return; const d=buildDoc(o,kot,
 window.__pp = {buildDoc, kotDoc, billDoc, Doc, S:()=>S};
 
 /* ---------- orders & summary ---------- */
-function ordersFor(day){ return S.orders.filter(o=>o.day===day); }
+function ordersFor(day){ return S.orders.filter(o=>o.day===day && mine(o)); }
 function itemSummary(list){ return list.map(o=>`${o.items.map(i=>i.qty+"× "+i.n+(i.opt?" ("+i.opt+")":"")+(i.dp?" +DP":"")).join(", ")}`); }
 function openOrders(){
   const list=ordersFor(today()).slice().reverse();
@@ -2834,11 +2837,73 @@ function daySummary(day){
 function openSummary(){
   const d=today(), s=daySummary(d);
   const text = `*Papa Pita · ${S.settings.event}*\n${dmy(d)}\nOrders: ${s.ok.length}${s.voids?` (+${s.voids} void)`:""}\nTotal sales: ${inr(s.gross)}\nUPI: ${inr(s.upi)} · Cash: ${inr(s.cash)}\n\n*Items sold*\n${s.items.map(([n,q])=>q+" × "+n).join("\n")}`;
-  openSheet("sum","Day summary · "+dmy(d), `<div class="stats"><div class="st"><span>Total sales</span><b>${inr(s.gross)}</b></div><div class="st"><span>Orders</span><b>${s.ok.length}</b></div><div class="st"><span>UPI</span><b>${inr(s.upi)}</b></div><div class="st"><span>Cash</span><b>${inr(s.cash)}</b></div></div>
+  openSheet("sum",(WEB&&!isMgr()?"My sales · ":WEB?"This phone · ":"Day summary · ")+dmy(d), `<div class="stats"><div class="st"><span>Total sales</span><b>${inr(s.gross)}</b></div><div class="st"><span>Orders</span><b>${s.ok.length}</b></div><div class="st"><span>UPI</span><b>${inr(s.upi)}</b></div><div class="st"><span>Cash</span><b>${inr(s.cash)}</b></div></div>
     ${s.voids?`<p class="hint">${s.voids} voided order${s.voids>1?"s":""} not counted.</p>`:""}
     <label class="lbl">Items sold</label>${s.items.length?`<table class="it">${s.items.map(([n,q])=>`<tr><td>${esc(n)}</td><td class="n">${q}</td></tr>`).join("")}</table>`:`<p class="hint">Nothing sold yet.</p>`}
     ${S.queue.length?`<div class="warnbox">${S.queue.length} order(s) haven't reached the Google Sheet yet. Keep the app open with internet and they'll sync.</div>`:""}`,
-    `<div class="btns"><button class="btn ghost" data-sumprint>Print summary</button><a class="btn dark" style="text-decoration:none" target="_top" href="https://wa.me/?text=${encodeURIComponent(text)}">Share on WhatsApp</a></div>`);
+    `${WEB&&isMgr()?`<button class="btn ghost" style="width:100%;margin-bottom:8px" data-live="${d}">← All phones (live)</button>`:""}<div class="btns"><button class="btn ghost" data-sumprint>Print summary</button><a class="btn dark" style="text-decoration:none" target="_top" href="https://wa.me/?text=${encodeURIComponent(text)}">Share on WhatsApp</a></div>`);
+}
+
+/* ---------- live report: all phones (managers & owners) ---------- */
+let LIVE={day:null,data:null,err:"",timer:null,busy:false};
+const addDays=(day,n)=>{ const [y,m,d]=day.split("-").map(Number); const x=new Date(y,m-1,d+n); return x.getFullYear()+"-"+pad2(x.getMonth()+1)+"-"+pad2(x.getDate()); };
+function liveStats(rep){
+  const all=rep.orders, ok=all.filter(o=>o.status!=="Void"), sum=a=>a.reduce((s,o)=>s+o.total,0);
+  const gross=sum(ok), upiT=sum(ok.filter(o=>o.mode==="UPI")), cashT=sum(ok.filter(o=>o.mode==="Cash"));
+  const counted = rep.cashCounted!=null;
+  const cash = counted? rep.cashCounted : cashT, card = rep.card||0, upi = counted? gross-cash-card : upiT;
+  const items={}; rep.items.filter(i=>i.status!=="Void").forEach(i=>{ const k=i.n+(i.opt?" ("+i.opt+")":""); items[k]=items[k]||{q:0,a:0}; items[k].q+=i.qty; items[k].a+=i.amt; });
+  const dp=rep.items.filter(i=>i.status!=="Void"&&i.dp).reduce((s,i)=>s+i.qty,0);
+  const staff={}; ok.forEach(o=>{ const k=o.by||"—"; staff[k]=staff[k]||{n:0,a:0}; staff[k].n++; staff[k].a+=o.total; });
+  const hours={}; ok.forEach(o=>{ const h=+String(o.time).slice(0,2); if(!isNaN(h)){ hours[h]=hours[h]||{n:0,a:0}; hours[h].n++; hours[h].a+=o.total; } });
+  return {all,ok,gross,upi,cash,card,counted,voids:all.length-ok.length,dp,items:Object.entries(items).sort((a,b)=>b[1].q-a[1].q),staff:Object.entries(staff).sort((a,b)=>b[1].a-a[1].a),hours};
+}
+function liveText(rep,s){
+  return `*Papa Pita · Live sales*\n${dmy(rep.day)} · updated ${rep.at.slice(0,5)}\nOrders: ${s.ok.length}${s.voids?` (+${s.voids} void)`:""}\nTotal sales: ${inr(s.gross)}\nUPI: ${inr(s.upi)} · Cash: ${inr(s.cash)}${s.card?` · Card: ${inr(s.card)}`:""}\nAvg bill: ${inr(s.ok.length?s.gross/s.ok.length:0)}\n\n*Top items*\n${s.items.slice(0,10).map(([n,v])=>v.q+" × "+n).join("\n")}\n\n*By staff*\n${s.staff.map(([n,v])=>n+": "+v.n+" orders, "+inr(v.a)).join("\n")}`;
+}
+function renderLive(){
+  if(sheetMode!=="live") return;
+  const day=LIVE.day, rep=LIVE.data && LIVE.data.day===day ? LIVE.data : null;
+  const isToday = day===today();
+  const nav=`<div class="seg" style="margin-bottom:10px"><button data-liveday="${addDays(day,-1)}">‹ Prev day</button><button data-liveday="${today()}" aria-pressed="${isToday}">Today</button><button data-liveday="${addDays(day,1)}" ${isToday?"disabled":""}>Next day ›</button></div>`;
+  let body;
+  if(!rep){ body = nav + (LIVE.err? `<div class="warnbox">${esc(LIVE.err)}</div>` : `<p class="hint">Loading sales from all phones…</p>`); }
+  else {
+    const s=liveStats(rep), mxh=Math.max(1,...Object.values(s.hours).map(h=>h.n));
+    const hrs=Object.keys(s.hours).map(Number).sort((a,b)=>a-b);
+    const queued = S.queue.length? `<div class="warnbox">${S.queue.length} order(s) from this phone haven't synced yet, so they're not in these numbers.</div>`:"";
+    body = nav + `<p class="hint" style="margin:0 0 8px">${isToday?"<b>Live</b> · ":""}All phones · updated ${esc(rep.at.slice(0,5))}${LIVE.busy?" · refreshing…":""} · <button class="chip" data-mysum style="margin-left:4px">This phone only</button></p>
+    <div class="stats"><div class="st"><span>Total sales</span><b>${inr(s.gross)}</b></div><div class="st"><span>Orders</span><b>${s.ok.length}</b></div>
+    <div class="st"><span>UPI${s.counted?" *":""}</span><b>${inr(s.upi)}</b></div><div class="st"><span>Cash${s.counted?" *":""}</span><b>${inr(s.cash)}</b></div>
+    ${s.card?`<div class="st"><span>Card</span><b>${inr(s.card)}</b></div>`:""}<div class="st"><span>Average bill</span><b>${inr(s.ok.length?s.gross/s.ok.length:0)}</b></div></div>
+    ${s.counted?`<p class="hint">* Uses the cash count from the Summary sheet.</p>`:""}
+    ${s.voids?`<p class="hint">${s.voids} voided order${s.voids>1?"s":""} not counted.</p>`:""}${queued}
+    <label class="lbl">By staff</label>${s.staff.length?`<table class="it">${s.staff.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${v.n}</td><td class="n">${inr(v.a)}</td></tr>`).join("")}</table>`:`<p class="hint">No sales yet.</p>`}
+    ${hrs.length?`<label class="lbl">Orders by hour</label><div class="hrs">${hrs.map(h=>`<div class="hb"><i style="height:${Math.round(s.hours[h].n/mxh*60)+4}px"></i><b>${s.hours[h].n}</b><span>${h>12?h-12:h}${h>=12?"p":"a"}</span></div>`).join("")}</div>`:""}
+    <label class="lbl">Items sold${s.dp?` · ${s.dp} double protein`:""}</label>${s.items.length?`<table class="it">${s.items.map(([n,v])=>`<tr><td>${esc(n)}</td><td class="n">${v.q}</td><td class="n">${inr(v.a)}</td></tr>`).join("")}</table>`:`<p class="hint">Nothing sold yet.</p>`}
+    <label class="lbl">Latest orders</label>${s.all.length?`<div class="ol">${s.all.slice(-15).reverse().map(o=>`<div class="oc ${o.status==="Void"?"void":""}"><div class="t"><b>#${esc(o.token)} · ${inr(o.total)}</b><span>${esc(o.time)} <span class="pill ${o.status==="Void"?"void":o.mode==="UPI"?"upi":"cash"}">${o.status==="Void"?"Void":esc(o.mode)}</span></span></div><div class="m">${esc(o.text)}${o.by?" · by "+esc(o.by):""}</div></div>`).join("")}</div>`:`<p class="hint">No orders on this day.</p>`}`;
+  }
+  const keep=$("#sheet .sb"); const top=keep?keep.scrollTop:0;
+  openSheet("live","All sales · "+dmy(day), body,
+    `<div class="btns"><button class="btn ghost" data-liverefresh>Refresh</button>${rep?`<a class="btn dark" style="text-decoration:none" target="_top" href="https://wa.me/?text=${encodeURIComponent(liveText(rep,liveStats(rep)))}">Share on WhatsApp</a>`:`<button class="btn dark" disabled>Share on WhatsApp</button>`}</div>`);
+  const sb=$("#sheet .sb"); if(sb) sb.scrollTop=top;
+}
+async function loadLive(){
+  if(LIVE.busy) return; LIVE.busy=true; LIVE.err="";
+  const day=LIVE.day;
+  try{
+    if(S.queue.length) await sync(false);
+    const res=await api({action:"report",token:S.auth&&S.auth.token,day});
+    if(res&&res.ok){ if(day===LIVE.day) LIVE.data=res; }
+    else if(res&&res.error==="auth"){ LIVE.err="Your sign-in has expired. Sign out and sign in again."; }
+    else LIVE.err=(res&&res.error)||"Couldn't load sales.";
+    if(res&&res.error==="unknown action") LIVE.err="The Google Script needs the latest update before this screen can work.";
+  }catch(e){ LIVE.err = navigator.onLine? "Couldn't reach the sales sheet. Tap Refresh to try again." : "No internet. Tap Refresh when you're back online."; }
+  LIVE.busy=false; renderLive();
+}
+function openLive(day){
+  LIVE.day=day||today(); sheetMode="live"; renderLive(); loadLive();
+  clearInterval(LIVE.timer); LIVE.timer=setInterval(()=>{ if(sheetMode!=="live"){ clearInterval(LIVE.timer); return; } if(LIVE.day===today() && !document.hidden) loadLive(); },30000);
 }
 function printSummary(){
   const day=today(), s=daySummary(day), d=Doc(S.settings.cols||32).init(), c=d.cols;
@@ -2985,8 +3050,12 @@ document.addEventListener("click", e=>{
     st.billSeparate=$('[data-tg="billSeparate"]').getAttribute("aria-pressed")==="true";
     const kc=document.querySelector('[data-kc][aria-pressed="true"]'); st.kotCopies=kc?+kc.dataset.kc:1;
     if($("#sPin")) st.pin=$("#sPin").value.trim(); save(); closeSheet(); renderAll(); sync(); toast("Settings saved"); return; }
+  if(ds.liveday){ openLive(ds.liveday); return; }
+  if(ds.liverefresh!==undefined){ loadLive(); return; }
+  if(ds.live){ openLive(ds.live); return; }
+  if(ds.mysum!==undefined){ clearInterval(LIVE.timer); openSummary(); return; }
   if(t.id==="bOrders"){ openOrders(); return; }
-  if(t.id==="bSum"){ openSummary(); return; }
+  if(t.id==="bSum"){ if(WEB&&isMgr()) openLive(today()); else openSummary(); return; }
   if(t.id==="bSet"){ openSettings(); return; }
   if(t.id==="barGo"){ openCartSheet(); return; }
 });
