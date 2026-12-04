@@ -158,7 +158,7 @@ h3{font:600 18px/1.2 Fredoka,sans-serif;margin:18px 0 8px}
 {
 const SID='13uXFaLCE3lMhx6CJqMbYrLH0XgWX83_3Xu5DNPnOxzU';
 // Google Script web app link for the Purchases API (papapita.in/purchases)
-const API='';
+const API='https://script.google.com/macros/s/AKfycbzc2FeH8yr0w9_CtOrNPAOY4_XSRx58sgM9qk58dT1yAv5lZbIxg8nEfQ5zmc_tsrZv/exec';
 let PIN='',WHO='';try{PIN=localStorage.getItem('pm-pin')||'';WHO=localStorage.getItem('pm-who')||''}catch(e){}
 async function call(action,extra){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN},extra||{})),redirect:'follow'});
