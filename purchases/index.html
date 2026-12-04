@@ -159,7 +159,8 @@ h3{font:600 18px/1.2 Fredoka,sans-serif;margin:18px 0 8px}
 const SID='13uXFaLCE3lMhx6CJqMbYrLH0XgWX83_3Xu5DNPnOxzU';
 // Google Script web app link for the Purchases API (papapita.in/purchases)
 const API='https://script.google.com/macros/s/AKfycbzc2FeH8yr0w9_CtOrNPAOY4_XSRx58sgM9qk58dT1yAv5lZbIxg8nEfQ5zmc_tsrZv/exec';
-let PIN='',WHO='';try{PIN=localStorage.getItem('pm-pin')||'';WHO=localStorage.getItem('pm-who')||''}catch(e){}
+// PIN lives in memory only: every launch, and every return after 5 minutes away, asks for it again
+let PIN='',WHO='';try{localStorage.removeItem('pm-pin')}catch(e){}
 async function call(action,extra){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action,pin:PIN},extra||{})),redirect:'follow'});
   const d=await r.json();if(d&&d.error){const e=new Error(d.error);e.code=d.error;throw e}return d;
@@ -383,11 +384,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 $('rf').onclick=refresh;
 
 /* ---------- PIN lock ---------- */
-function lockUp(msg){PIN='';try{localStorage.removeItem('pm-pin');localStorage.removeItem('pm-data')}catch(e){}for(const k in D)delete D[k];for(const k in upd)upd[k]=0;$('lk').classList.remove('hidden');$('lkMsg').textContent=msg||'';$('lkPin').value='';setTimeout(()=>$('lkPin').focus(),50)}
+function lockUp(msg){PIN='';for(const k in D)delete D[k];for(const k in upd)upd[k]=0;closeSheet();render();$('lk').classList.remove('hidden');$('lkMsg').textContent=msg||'';$('lkPin').value='';setTimeout(()=>$('lkPin').focus(),50)}
 $('lkForm').onsubmit=async ev=>{ev.preventDefault();const p=$('lkPin').value.trim();if(!p)return;
   if(!API){$('lkMsg').textContent='The app isn\'t connected to its Google Script yet.';return}
   $('lkGo').disabled=true;$('lkMsg').textContent='Checking…';PIN=p;
-  try{const d=await call('login');if(d.role==='Staff'){PIN='';$('lkMsg').textContent='This PIN is for Daily Orders only.';return}WHO=d.name||'';try{localStorage.setItem('pm-pin',PIN);localStorage.setItem('pm-who',WHO)}catch(e){}$('lk').classList.add('hidden');$('lkMsg').textContent='';loadAll()}
+  try{const d=await call('login');if(d.role==='Staff'){PIN='';$('lkMsg').textContent='This PIN is for Daily Orders only.';return}WHO=d.name||'';$('lk').classList.add('hidden');$('lkMsg').textContent='';fromSaved();render();loadAll()}
   catch(e){PIN='';$('lkMsg').textContent=e.code==='pin'?'Wrong PIN':e.code==='locked'?'Too many wrong PINs. Try again in 15 minutes.':'Couldn\'t connect. Check your internet.'}
   finally{$('lkGo').disabled=false}};
 
@@ -418,7 +419,7 @@ $('tbtn').onclick=()=>{if(lastShot)sendBill(lastShot)};
 addEventListener('hashchange',route);
 setInterval(setStatus,30000);
 route();
-fromSaved();render();setStatus();if(PIN){$('lk').classList.add('hidden');loadAll()}else lockUp();setInterval(()=>{if(!document.hidden)loadAll()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Math.min(...Object.values(upd).filter(Boolean),Date.now())>60000)loadAll()});
+render();setStatus();lockUp();let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(PIN&&away&&Date.now()-away>300000){lockUp('Enter your PIN to continue.')}});setInterval(()=>{if(!document.hidden)loadAll()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Math.min(...Object.values(upd).filter(Boolean),Date.now())>60000)loadAll()});
 }
 </script>
 </body>

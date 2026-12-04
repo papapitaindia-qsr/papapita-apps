@@ -476,7 +476,8 @@ function renderSetup(){
 
 /* ---------- shared history (all phones, via the Papa Pita Purchases script) ---------- */
 const API="https://script.google.com/macros/s/AKfycbzc2FeH8yr0w9_CtOrNPAOY4_XSRx58sgM9qk58dT1yAv5lZbIxg8nEfQ5zmc_tsrZv/exec";
-const ME={pin:load("pp_pin",""),name:load("pp_who",""),role:load("pp_role","")};
+// PIN lives in memory only: every launch, and every return after 5 minutes away, asks for it again
+const ME={pin:"",name:"",role:""};save("pp_pin","");
 async function call(action,extra){
   const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,pin:ME.pin},extra||{})),redirect:"follow"});
   const d=await r.json();if(d&&d.error){const e=new Error(d.error);e.code=d.error;throw e}return d;
@@ -499,11 +500,11 @@ async function loadShared(){
   if(view==="hist")renderHist();
 }
 /* ---------- PIN lock ---------- */
-function lockUp(msg){ME.pin="";save("pp_pin","");$("#lk").hidden=false;$("#lkMsg").textContent=msg||"";$("#lkPin").value="";setTimeout(()=>$("#lkPin").focus(),50)}
+function lockUp(msg){ME.pin="";shared=null;$("#lk").hidden=false;$("#lkMsg").textContent=msg||"";$("#lkPin").value="";setTimeout(()=>$("#lkPin").focus(),50)}
 document.addEventListener("submit",async ev=>{
   if(ev.target.id!=="lkForm")return;ev.preventDefault();
   const p=$("#lkPin").value.trim();if(!p)return;$("#lkGo").disabled=true;$("#lkMsg").textContent="Checking…";ME.pin=p;
-  try{const d=await call("login");ME.name=d.name;ME.role=d.role;save("pp_pin",p);save("pp_who",d.name);save("pp_role",d.role);$("#lk").hidden=true;$("#lkMsg").textContent="";syncPending();loadShared();show(view)}
+  try{const d=await call("login");ME.name=d.name;ME.role=d.role;$("#lk").hidden=true;$("#lkMsg").textContent="";syncPending();loadShared();show(view)}
   catch(e){ME.pin="";$("#lkMsg").textContent=e.code==="pin"?"Wrong PIN":e.code==="locked"?"Too many wrong PINs. Try again in 15 minutes.":"Couldn’t connect. Check your internet."}
   finally{$("#lkGo").disabled=false}
 });
@@ -636,7 +637,7 @@ document.addEventListener("click",e=>{
   }
   if(t.dataset.send){const sv=CATALOG.find(x=>x.id===t.dataset.send),sc=contactOf(sv.id);if(sc.group){const m=message(sv);let ok=false;try{const ta=document.createElement("textarea");ta.value=m;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,m.length);ok=document.execCommand("copy");ta.remove()}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(m).then(()=>{ok=true}).catch(()=>{});setTimeout(()=>toast(ok?"Order copied. In “"+sc.group+"”, hold the message box and tap Paste.":"Couldn’t copy. Use the Copy button on the card."),300)}order.sent[t.dataset.send]=true;persist();setTimeout(()=>{renderSend();renderDock()},400);return}
   if(t.id==="shareImg"){shareImage(t);return}
-  if(t.id==="signOut"){if(confirm("Sign out of this phone?")){save("pp_who","");save("pp_role","");ME.name="";ME.role="";shared=null;lockUp()}return}
+  if(t.id==="signOut"){ME.name="";ME.role="";lockUp();return}
   if(t.id==="logSheet"){if(hist[order.date]){hist[order.date].logged=true;save(K_HIST,hist)}setTimeout(renderSend,400);return}
   if(t.dataset.copy){
     const v=CATALOG.find(x=>x.id===t.dataset.copy);
@@ -678,7 +679,8 @@ document.addEventListener("input",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.addname){e.preventDefault();document.querySelector(`[data-add="${e.target.dataset.addname}"]`).click()}});
 
 show("order");
-if(ME.pin){syncPending()}else lockUp();
+lockUp();
+let away=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=Date.now();else if(ME.pin&&away&&Date.now()-away>300000)lockUp("Enter your PIN to continue.")});
 </script>
 </body>
 </html>
