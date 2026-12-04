@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PP Staff">
+<title>Papa Pita Staff</title>
+<link rel="manifest" href="/staff/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#120d0a);--card:light-dark(#fff,#1e1713);--ink:light-dark(#1a1410,#f6ede4);--mut:light-dark(#76695e,#b3a597);--line:light-dark(#eadfd3,#33281f);--or:#ff5a1f;--or2:light-dark(#ffe3d4,#4a2414);--sky:light-dark(#2f9fd6,#8fd3f4);--sky2:light-dark(#dff2fb,#16323f);--red:light-dark(#c4221a,#ff7a70);--red2:light-dark(#fde4e1,#4a1a16);--ok:light-dark(#1f8a4c,#7fd8a2);--ok2:light-dark(#dcf5e6,#173826);--amb:light-dark(#a86400,#ffc46b);--amb2:light-dark(#fff0d6,#3d2a0c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.app{max-width:720px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.band{background:var(--or);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 20px;border-radius:0 0 26px 26px}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font:600 15px/1.2 Fredoka,sans-serif;opacity:.95}
+.top .sp{flex:1}
+.clock{font:600 15px Fredoka,sans-serif;opacity:.95}
+h1{font:700 clamp(28px,7.5vw,38px)/1.05 Fredoka,sans-serif;margin:14px 0 2px}
+.sub{opacity:.95;font-size:15px}
+.main{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font:600 19px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.muted{color:var(--mut);font-size:14px}
+.state{display:flex;align-items:center;gap:12px}
+.state .dot{width:14px;height:14px;border-radius:50%;flex:none;background:#bbb}
+.state.in .dot{background:var(--ok);box-shadow:0 0 0 5px var(--ok2)}
+.state.break .dot{background:var(--amb);box-shadow:0 0 0 5px var(--amb2)}
+.state b{font:600 22px/1.2 Fredoka,sans-serif}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.nums div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.nums small{display:block;color:var(--mut);font-size:12px}
+.nums b{font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.acts{display:grid;gap:10px;margin:4px 0 14px}
+.acts.two{grid-template-columns:1fr 1fr}
+.big{height:74px;border:0;border-radius:18px;font:700 22px Fredoka,sans-serif;color:#fff;background:var(--ok);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.big svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.big.amb{background:#e08a00}.big.red{background:var(--red)}.big.sky{background:#2f9fd6}
+.big:disabled{opacity:.55;cursor:default}
+.loc{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:12px}
+.loc.ok{background:var(--ok2);color:var(--ok)}.loc.far{background:var(--red2);color:var(--red)}
+.loc i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+.tl li:last-child{border:0}
+.tl .t{font:600 16px Fredoka,sans-serif;width:64px;flex:none}
+.tl .a{flex:1;font-weight:700}
+.tl .m{color:var(--mut);font-size:13px;text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.pill.in{background:var(--ok2);color:var(--ok)}.pill.break{background:var(--amb2);color:var(--amb)}.pill.late,.pill.pin{background:var(--red2);color:var(--red)}
+.btn{height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;padding:0 16px;cursor:pointer}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:10px;align-items:center}
+.row .grow{flex:1}
+.person{padding:12px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border:0}
+.person .hd{display:flex;align-items:center;gap:10px}
+.person .nm{font:600 18px Fredoka,sans-serif;flex:1}
+.person .ln{color:var(--mut);font-size:14px;margin-top:2px}
+.person details summary{cursor:pointer;color:var(--sky);font-weight:700;font-size:14px;margin-top:4px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.seg button:disabled{opacity:.4}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:700;font-size:12px}
+td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.field{display:grid;gap:6px;margin:10px 0}
+.field input{height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:17px;width:120px}
+.note{padding:12px;border-radius:12px;background:var(--or2);font-size:14px;margin:10px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{max-width:720px;margin:0 auto;display:flex}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:800}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--or)}
+.lk{position:fixed;inset:0;z-index:50;background:var(--or);display:grid;place-items:center;padding:24px}
+.lkc{background:var(--card);border-radius:24px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.lkt{font:700 24px/1.1 Fredoka,sans-serif}
+.lkc p{margin:8px 0 14px;color:var(--mut)}
+.lkc input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;font:600 26px Fredoka,sans-serif;letter-spacing:.4em}
+.lkc button{margin-top:12px;width:100%;height:52px;border:0;border-radius:14px;background:var(--or);color:#fff;font:700 18px Fredoka,sans-serif;cursor:pointer}
+.lkm{min-height:22px;margin-top:10px;color:var(--red);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;background:#1a1410;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;text-align:center;z-index:40;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.busy{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.35);display:grid;place-items:center}
+.busy div{background:var(--card);border-radius:18px;padding:18px 22px;font-weight:800;display:flex;gap:12px;align-items:center}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--or);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="band"><div class="top"><span class="brand">Papa Pita · Staff</span><span class="sp"></span><span class="clock" id="clock"></span></div><div id="head"></div></header>
+  <main class="main" id="main"></main>
+</div>
+<nav id="nav" hidden><div>
+  <a href="#me" data-v="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+  <a href="#team" data-v="team" data-boss><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5M15 14.5c3 0 5 1.5 6 4.5"/></svg>Team</a>
+  <a href="#month" data-v="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Month</a>
+  <a href="#settings" data-v="settings" data-boss><svg viewBox="0 0 24 24"><path d="M12 22s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Truck</a>
+</div></nav>
+<div class="lk" id="lk"><form class="lkc" id="lkForm"><div class="lkt">Papa Pita Staff</div><p>Enter your PIN</p><input id="lkPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="PIN"><button id="lkGo" type="submit">Open</button><div class="lkm" id="lkMsg" role="alert"></div></form></div>
+<div class="busy" id="busy" hidden><div><span class="spin"></span><span id="busyMsg">Working…</span></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+const API = /^(localhost|127\.)/.test(location.hostname) ? location.origin + "/exec"
+  : "https://script.google.com/macros/s/AKfycbzc2FeH8yr0w9_CtOrNPAOY4_XSRx58sgM9qk58dT1yAv5lZbIxg8nEfQ5zmc_tsrZv/exec";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ME = { pin: "", name: "", role: "" };
+let me = null, view = "me", team = null, teamDate = "", month = null, monthKey = "", pos = null, watchId = null, wasNear = null, away = 0;
+
+/* ---------- server ---------- */
+async function call(action, extra) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, pin: ME.pin }, extra || {})), redirect: "follow" });
+  const d = await r.json(); if (d && d.error) { const e = new Error(d.error); e.code = d.error; throw e; } return d;
+}
+const boss = () => ME.role && ME.role !== "Staff";
+function busy(msg) { $("#busyMsg").textContent = msg; $("#busy").hidden = !msg; }
+function toast(t, ms) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), ms || 2600); }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p || [200, 100, 200]); } catch (e) {} }
+
+/* ---------- time helpers ---------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const dur = m => { m = Math.round(m || 0); const h = Math.floor(m / 60), mm = m % 60; return h ? h + "h " + pad(mm) + "m" : mm + "m"; };
+const t12 = s => { if (!s) return "–"; const [h, m] = s.split(":").map(Number); return (h % 12 || 12) + ":" + pad(m) + (h < 12 ? " am" : " pm"); };
+const shiftL = s => { const m = /^(\d{1,2})(?::(\d{2}))?-(\d{1,2})(?::(\d{2}))?$/.exec(String(s || "").replace(/\s/g, "")); if (!m) return s; const f = (h, mm) => (h % 12 || 12) + (mm && mm !== "00" ? ":" + mm : "") + (h < 12 ? " am" : " pm"); return f(+m[1], m[2]) + " – " + f(+m[3], m[4]); };
+const dlabel = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }); };
+function tick() { $("#clock").textContent = new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); }
+setInterval(tick, 15000); tick();
+
+/* ---------- bytes ---------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function cbor(bytes) {   // just enough CBOR to read a WebAuthn attestation
+  let i = 0; const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  function len(ai) { if (ai < 24) return ai; if (ai === 24) return bytes[i++]; if (ai === 25) { const n = v.getUint16(i); i += 2; return n; } if (ai === 26) { const n = v.getUint32(i); i += 4; return n; } throw new Error("cbor"); }
+  function item() {
+    const b = bytes[i++], mt = b >> 5, ai = b & 31;
+    if (mt === 0) return len(ai); if (mt === 1) return -1 - len(ai);
+    if (mt === 2) { const n = len(ai); const o = bytes.slice(i, i + n); i += n; return o; }
+    if (mt === 3) { const n = len(ai); const o = new TextDecoder().decode(bytes.slice(i, i + n)); i += n; return o; }
+    if (mt === 4) { const n = len(ai), a = []; for (let k = 0; k < n; k++) a.push(item()); return a; }
+    if (mt === 5) { const n = len(ai), m = new Map(); for (let k = 0; k < n; k++) { const key = item(); m.set(key, item()); } return m; }
+    if (mt === 7) return ai === 20 ? false : ai === 21 ? true : null;
+    throw new Error("cbor");
+  }
+  return item();
+}
+
+/* ---------- fingerprint ---------- */
+const canFinger = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+async function linkPhone() {
+  if (!canFinger()) { toast("This phone can't use fingerprint here. Ask Rahul."); return; }
+  try {
+    busy("Getting ready…");
+    const { challenge } = await call("hr_reg_challenge");
+    busy("Touch the fingerprint sensor or look at the phone");
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: unb64u(challenge), rp: { name: "Papa Pita", id: location.hostname },
+      user: { id: new TextEncoder().encode(ME.name + "@papapita"), name: ME.name, displayName: ME.name },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+      timeout: 60000, attestation: "none" } });
+    const att = cbor(new Uint8Array(cred.response.attestationObject)), ad = att.get("authData");
+    const idLen = (ad[53] << 8) | ad[54], key = cbor(ad.slice(55 + idLen));
+    if (key.get(3) !== -7) throw new Error("This phone uses an unsupported key type.");
+    busy("Saving…");
+    await call("hr_register", { credId: b64u(cred.rawId), x: b64u(key.get(-2)), y: b64u(key.get(-3)),
+      clientData: b64u(cred.response.clientDataJSON), phone: navigator.userAgent.replace(/.*\(([^)]*)\).*/, "$1").slice(0, 80) });
+    busy(""); buzz(120); toast("Phone linked ✓ Use your fingerprint or face to check in.", 3500);
+    await loadMe();
+  } catch (e) {
+    busy("");
+    if (e && e.name === "NotAllowedError") toast("Cancelled. Tap Link this phone to try again.");
+    else if (e && e.code === "already linked") toast("You already have a phone linked. Ask Rahul to unlink it first.", 4000);
+    else toast("Couldn't link: " + (e.message || e), 4000);
+  }
+}
+async function prove() {
+  const { challenge, credId } = await call("hr_challenge");
+  const a = await navigator.credentials.get({ publicKey: { challenge: unb64u(challenge), rpId: location.hostname, timeout: 60000,
+    userVerification: "required", allowCredentials: [{ type: "public-key", id: unb64u(credId) }] } });
+  return { credId: b64u(a.rawId), authData: b64u(a.response.authenticatorData), clientData: b64u(a.response.clientDataJSON), sig: b64u(a.response.signature) };
+}
+
+/* ---------- location ---------- */
+function bestFix(maxMs) {   // best reading within maxMs (stops early when accurate)
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("no gps"));
+    const fresh = () => pos && Date.now() - pos.ts < 20000 ? pos : null;
+    let best = fresh(), done = false;
+    if (best && best.acc <= 20) return res(best);
+    const poll = setInterval(() => { const f = fresh(); if (f && (!best || f.acc < best.acc)) best = f; if (best && best.acc <= 20) fin(); }, 500);
+    const fin = () => { if (done) return; done = true; navigator.geolocation.clearWatch(id); clearTimeout(t); clearInterval(poll); best = best || fresh(); best ? res(best) : rej(new Error("no fix")); };
+    const id = navigator.geolocation.watchPosition(p => {
+      if (!best || p.coords.accuracy < best.acc) best = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() };
+      if (best.acc <= 20) fin();
+    }, e => { if (e.code === 1) { done = true; clearTimeout(t); clearInterval(poll); navigator.geolocation.clearWatch(id); rej(Object.assign(new Error("denied"), { denied: true })); } }, { enableHighAccuracy: true, maximumAge: 0, timeout: maxMs });
+    const t = setTimeout(fin, maxMs);
+  });
+}
+function metres(a, b) { const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return Math.round(2 * R * Math.asin(Math.sqrt(h))); }
+function startWatch() {   // live distance while the app is open; buzzes when you reach or leave the truck
+  if (watchId != null || !navigator.geolocation) return;
+  watchId = navigator.geolocation.watchPosition(p => {
+    pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() };
+    if (me && me.truckAt) {
+      const d = metres(pos, me.truckAt), near = d <= me.radius + Math.min(pos.acc, 25);
+      if (wasNear !== null && near !== wasNear) {
+        buzz([300, 120, 300]);
+        if (near && me.today.state === "out") toast("You're at the truck. Check in!", 4000);
+        if (!near && me.today.state !== "out") toast(me.today.state === "in" ? "Leaving the truck? Start a break or check out." : "You're away from the truck.", 4500);
+      }
+      wasNear = near;
+    }
+    if (view === "me") drawLoc();
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+}
+function drawLoc() {
+  const el = $("#loc"); if (!el) return;
+  if (!me.truckSet) { el.className = "loc"; el.innerHTML = "<i></i>The truck's location hasn't been set yet."; return; }
+  if (!pos) { el.className = "loc"; el.innerHTML = "<i></i>Finding your location…"; return; }
+  if (!me.truckAt) { el.className = "loc"; el.innerHTML = `<i></i>Location found (±${Math.round(pos.acc)} m)`; return; }
+  const d = metres(pos, me.truckAt), near = d <= me.radius + Math.min(pos.acc, 25);
+  el.className = "loc " + (near ? "ok" : "far");
+  el.innerHTML = `<i></i>${near ? "At the truck" : "You're " + (d >= 1000 ? (d / 1000).toFixed(1) + " km" : d + " m") + " from the truck"} <span style="font-weight:600;opacity:.8">· ±${Math.round(pos.acc)} m</span>`;
+}
+
+/* ---------- punch ---------- */
+const LABEL = { in: "Check in", break: "Start break", back: "End break", out: "Check out" };
+async function punch(kind) {
+  if (!me.linked && !me.pinOnly) { toast("Link your phone first."); return; }
+  let fix;
+  try { busy("Checking you're at the truck…"); fix = await bestFix(9000); }
+  catch (e) { busy(""); toast(e.denied ? "Location is off. Allow location for this app in your phone settings." : "Couldn't get your location. Step outside the truck for a moment and try again.", 5000); return; }
+  let proof = {};
+  try {
+    if (me.linked) { busy("Touch the sensor or look at your phone"); proof.assertion = await prove(); }
+    else proof.pinOnly = true;
+    busy(LABEL[kind] + "…");
+    const r = await call("hr_punch", Object.assign({ kind, lat: fix.lat, lng: fix.lng, acc: fix.acc }, proof));
+    busy("");
+    if (r.far) { buzz([80, 60, 80]); toast(`You're ${r.dist} m from the truck. Go to the truck and try again.`, 5000); return; }
+    if (r.error === "order") { toast("Already done. Refreshing…"); await loadMe(); return; }
+    setMe(r); buzz(150); toast(r.done + " at " + t12(r.time) + " ✓", 3500); render();
+  } catch (e) {
+    busy("");
+    if (e && e.name === "NotAllowedError") return toast("Fingerprint cancelled. Try again.");
+    const c = e.code || "";
+    toast(c === "pin" ? "Please enter your PIN again." : c === "truck not set" ? "The truck's location hasn't been set yet. Ask Rahul." :
+      c === "other phone" || c === "no device" ? "This isn't your linked phone. Use your own phone, or ask Rahul to unlink." :
+      c === "bad fingerprint" || c === "not verified" ? "Fingerprint didn't match. Try again." : c === "expired" ? "Took too long. Try again." :
+      "Couldn't save. Check your internet and try again.", 4500);
+    if (c === "pin") lockUp();
+  }
+}
+
+/* ---------- reminders ---------- */
+async function pushState() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "none";
+  const reg = await navigator.serviceWorker.getRegistration("/staff/"); if (!reg) return "off";
+  const sub = await reg.pushManager.getSubscription(); return sub && Notification.permission === "granted" ? "on" : "off";
+}
+async function enablePush() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      toast(/iPhone|iPad/.test(navigator.userAgent) ? "On iPhone: tap Share → Add to Home Screen, open the app from there, then turn this on." : "This browser can't show reminders.", 6000); return;
+    }
+    const perm = await Notification.requestPermission(); if (perm !== "granted") { toast("Notifications are blocked. Allow them in phone settings."); return; }
+    const reg = await navigator.serviceWorker.register("/staff/sw.js", { scope: "/staff/" }); await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(me.vapid) });
+    await call("hr_sub", { sub: sub.toJSON() });
+    toast("Shift reminders on ✓"); render();
+  } catch (e) { toast("Couldn't turn on reminders: " + (e.message || e), 4500); }
+}
+
+/* ---------- views ---------- */
+function stateLine(t) {
+  if (t.state === "in") return `<div class="state in"><span class="dot"></span><div><b>Checked in</b><div class="muted">since ${t12(t.since)}</div></div></div>`;
+  if (t.state === "break") return `<div class="state break"><span class="dot"></span><div><b>On break</b><div class="muted">since ${t12(t.since)}</div></div></div>`;
+  return `<div class="state"><span class="dot"></span><div><b>${t.lastOut ? "Checked out" : "Not checked in"}</b><div class="muted">${t.lastOut ? "at " + t12(t.lastOut) : "Tap Check in when you reach the truck"}</div></div></div>`;
+}
+const I = { in: '<svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>',
+  out: '<svg viewBox="0 0 24 24"><path d="M15 17l5-5-5-5M20 12H8M10 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>',
+  cup: '<svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></svg>' };
+async function vMe() {
+  const t = me.today;
+  $("#head").innerHTML = `<h1>Hi ${esc(me.name)}</h1><div class="sub">${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${t.shift ? " · Shift " + esc(shiftL(t.shift)) : ""}</div>`;
+  let acts;
+  if (!me.linked && !me.pinOnly) acts = `<div class="card"><h2>Link this phone</h2><p class="muted" style="margin:0 0 12px">One time only. After this, you check in with your fingerprint or face on this phone.</p>
+      <button class="big sky" id="link" style="width:100%">${canFinger() ? "Link this phone" : "Not supported on this phone"}</button>
+      ${canFinger() ? "" : `<button class="btn" id="usePin" style="width:100%;margin-top:10px">Use PIN instead</button>`}</div>`;
+  else if (t.state === "out") acts = `<div class="acts"><button class="big" data-k="in">${I.in}Check in</button></div>`;
+  else if (t.state === "in") acts = `<div class="acts two"><button class="big amb" data-k="break">${I.cup}Start break</button><button class="big red" data-k="out">${I.out}Check out</button></div>`;
+  else acts = `<div class="acts two"><button class="big" data-k="back">${I.in}End break</button><button class="big red" data-k="out">${I.out}Check out</button></div>`;
+  const ps = await pushState();
+  $("#main").innerHTML = `<div class="loc" id="loc"></div>${acts}
+    <div class="card">${stateLine(t)}
+      <div class="nums"><div><small>Worked</small><b>${dur(t.worked)}</b></div><div><small>Breaks</small><b>${t.breaks ? dur(t.onBreak) : "–"}</b></div><div><small>${t.late ? "Late by" : "On time"}</small><b>${t.late ? dur(t.late) : t.first ? "✓" : "–"}</b></div></div></div>
+    <div class="card"><h2>Today</h2>${t.events.length ? `<ul class="tl">${t.events.map(e => `<li><span class="t">${t12(e.t)}</span><span class="a">${esc(e.a)}</span><span class="m">${esc(e.d)} m away</span></li>`).join("")}</ul>` : `<p class="muted" style="margin:0">Nothing yet today.</p>`}</div>
+    ${ps === "on" ? "" : `<div class="card"><h2>Shift reminders</h2><p class="muted" style="margin:0 0 10px">Get a buzz when your shift starts, and if you forget to check out.</p><button class="btn pri" id="push">Turn on reminders</button></div>`}
+    ${me.linked ? `<p class="muted" style="text-align:center">This phone is linked to ${esc(me.name)} · since ${esc(me.linkedOn)}</p>` : ""}`;
+  drawLoc();
+}
+async function vTeam() {
+  $("#head").innerHTML = `<h1>Team</h1><div class="sub">${teamDate === iso(new Date()) ? "Live right now" : dlabel(teamDate)}</div>`;
+  if (!team || team.date !== teamDate) { $("#main").innerHTML = `<div class="card muted">Loading…</div>`; try { team = await call("hr_team", { date: teamDate }); } catch (e) { $("#main").innerHTML = `<div class="card">Couldn't load. Pull down or tap Team again.</div>`; return; } if (view !== "team") return; }
+  const isToday = team.date === team.today, P = team.people;
+  const inN = P.filter(p => p.state === "in").length, brN = P.filter(p => p.state === "break").length;
+  $("#head").innerHTML += `<div class="nums" style="margin-top:12px"><div style="background:rgba(0,0,0,.14)"><small style="color:#fff">${isToday ? "Working now" : "Came in"}</small><b>${isToday ? inN : P.filter(p => p.first).length}</b></div><div style="background:rgba(0,0,0,.14)"><small style="color:#fff">${isToday ? "On break" : "Late"}</small><b>${isToday ? brN : P.filter(p => p.late).length}</b></div><div style="background:rgba(0,0,0,.14)"><small style="color:#fff">Hours</small><b>${dur(P.reduce((a, p) => a + p.worked, 0))}</b></div></div>`;
+  const step = n => { const [y, m, d] = teamDate.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); };
+  $("#main").innerHTML = `<div class="seg"><button data-day="${step(-1)}">‹ Prev</button><button data-day="${iso(new Date())}" ${isToday ? "disabled" : ""}>Today</button><button data-day="${step(1)}" ${isToday ? "disabled" : ""}>Next ›</button></div>
+    <div class="card">${P.length ? P.map(p => `<div class="person"><div class="hd"><span class="nm">${esc(p.name)}</span>
+      ${p.state === "in" ? `<span class="pill in">In since ${t12(p.since)}</span>` : p.state === "break" ? `<span class="pill break">Break since ${t12(p.since)}</span>` : p.first ? `<span class="pill">Out ${t12(p.lastOut)}</span>` : `<span class="pill">${isToday ? "Not in yet" : "Absent"}</span>`}
+      ${p.late ? `<span class="pill late">Late ${dur(p.late)}</span>` : ""}${p.pinOnly ? `<span class="pill pin">PIN</span>` : ""}</div>
+      <div class="ln">${p.shift ? esc(shiftL(p.shift)) + " · " : ""}${p.first ? `In ${t12(p.first)} · worked ${dur(p.worked)} · ${p.breaks} break${p.breaks === 1 ? "" : "s"} (${dur(p.onBreak)})${p.early ? " · left " + dur(p.early) + " early" : ""}` : "No check-in"}</div>
+      ${p.events.length ? `<details><summary>Timeline</summary><ul class="tl">${p.events.map(e => `<li><span class="t">${t12(e.t)}</span><span class="a">${esc(e.a)}</span><span class="m">${esc(e.d)} m · ${esc(e.by)}</span></li>`).join("")}</ul></details>` : ""}</div>`).join("") : `<p class="muted">Add staff with a shift to the PIN list in the script.</p>`}</div>`;
+}
+async function vMonth() {
+  const now = new Date(); if (!monthKey) monthKey = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+  const [y, m] = monthKey.split("-").map(Number), label = new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  $("#head").innerHTML = `<h1>${label}</h1><div class="sub">${boss() ? "Everyone's attendance" : "Your attendance"}</div>`;
+  if (!month || month.month !== monthKey) { $("#main").innerHTML = `<div class="card muted">Loading…</div>`; try { month = await call("hr_month", { month: monthKey }); } catch (e) { $("#main").innerHTML = `<div class="card">Couldn't load.</div>`; return; } if (view !== "month") return; }
+  const mk = n => { const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+  const thisM = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+  const people = {}; month.days.forEach(d => { const p = people[d.name] = people[d.name] || { days: 0, worked: 0, brk: 0, late: 0, lateDays: 0, list: [] }; p.days++; p.worked += d.worked; p.brk += d.onBreak; if (d.late) { p.late += d.late; p.lateDays++; } p.list.push(d); });
+  const names = Object.keys(people).sort();
+  $("#main").innerHTML = `<div class="seg"><button data-mon="${mk(-1)}">‹ ${new Date(y, m - 2, 1).toLocaleDateString("en-IN", { month: "short" })}</button><button data-mon="${mk(1)}" ${monthKey >= thisM ? "disabled" : ""}>${new Date(y, m, 1).toLocaleDateString("en-IN", { month: "short" })} ›</button></div>
+    ${names.length ? `${boss() ? `<div class="card scroll"><h2>Totals</h2><table><thead><tr><th>Name</th><th class="n">Days</th><th class="n">Hours</th><th class="n">Avg/day</th><th class="n">Late days</th></tr></thead><tbody>${names.map(n => { const p = people[n]; return `<tr><td><b>${esc(n)}</b></td><td class="n">${p.days}</td><td class="n">${dur(p.worked)}</td><td class="n">${dur(p.worked / p.days)}</td><td class="n">${p.lateDays || "–"}</td></tr>`; }).join("")}</tbody></table></div>` : ""}
+    ${names.map(n => `<div class="card scroll"><h2>${esc(n)}</h2><table><thead><tr><th>Day</th><th>In</th><th>Out</th><th class="n">Worked</th><th class="n">Breaks</th><th></th></tr></thead><tbody>${people[n].list.slice().reverse().map(d => `<tr><td>${dlabel(d.date)}</td><td>${t12(d.first)}</td><td>${d.state === "out" ? t12(d.lastOut) : `<span class="pill ${d.state}">${d.state === "in" ? "In" : "Break"}</span>`}</td><td class="n">${dur(d.worked)}</td><td class="n">${d.breaks ? dur(d.onBreak) : "–"}</td><td>${d.late ? `<span class="pill late">Late ${dur(d.late)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`).join("")}` : `<div class="card muted">No attendance this month.</div>`}`;
+}
+async function vSettings() {
+  $("#head").innerHTML = `<h1>Truck location</h1><div class="sub">Check-ins only work within this distance of the truck</div>`;
+  const t = me.truckAt;
+  $("#main").innerHTML = `<div class="card"><h2>Truck</h2>${t ? `<p class="muted" style="margin:0 0 6px">Set ${esc(me.truckSetOn)}</p><p style="margin:0 0 12px"><a href="https://maps.google.com/?q=${t.lat},${t.lng}" target="_blank" rel="noopener">Open in Google Maps</a>${pos ? ` · you're ${metres(pos, t)} m from it` : ""}</p>` : `<div class="note">Not set yet. Stand next to the truck and tap the button.</div>`}
+      <button class="btn pri" id="setTruck" style="width:100%">Set truck location to where I'm standing</button>
+      <div class="field"><label for="rad"><b>Allowed distance</b> <span class="muted">(metres; phone GPS is often 10–30 m off)</span></label><div class="row"><input id="rad" type="number" inputmode="numeric" min="15" max="500" value="${me.radius}"><button class="btn" id="saveRad">Save</button></div></div></div>
+    <div class="card"><h2>Linked phones</h2><p class="muted" style="margin:0 0 6px">If someone changes phones, unlink the old one so they can link the new one.</p><div id="phones" class="muted">Loading…</div></div>`;
+  try {
+    const d = await call("hr_team", { date: iso(new Date()) });
+    $("#phones").innerHTML = d.people.map(p => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="grow"><b style="color:var(--ink)">${esc(p.name)}</b><br>${p.linked ? "Linked " + esc(p.linked) : "Not linked yet"}</span>${p.linked ? `<button class="btn" data-unlink="${esc(p.name)}">Unlink</button>` : ""}</div>`).join("") || "No staff yet.";
+  } catch (e) { $("#phones").textContent = "Couldn't load."; }
+}
+async function render() {
+  document.querySelectorAll("#nav a").forEach(a => { a.classList.toggle("on", a.dataset.v === view); if (a.hasAttribute("data-boss")) a.hidden = !boss(); });
+  if (!me) return;
+  if (view === "team" && boss()) return vTeam();
+  if (view === "month") return vMonth();
+  if (view === "settings" && boss()) return vSettings();
+  view = "me"; return vMe();
+}
+function route() { view = (location.hash || "#me").slice(1); if (!teamDate) teamDate = iso(new Date()); render(); scrollTo(0, 0); }
+addEventListener("hashchange", route);
+
+let pinChoice = false;
+function setMe(r) { me = r; me.pinOnly = pinChoice && !r.linked; me.truckAt = r.truck ? { lat: r.truck.lat, lng: r.truck.lng } : null; me.truckSetOn = r.truck ? r.truck.setOn || "" : ""; }
+async function loadMe() { setMe(await call("hr_me")); render(); }
+
+/* ---------- events ---------- */
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("button,[data-day],[data-mon]"); if (!t) return;
+  if (t.dataset.k) return punch(t.dataset.k);
+  if (t.id === "link") return linkPhone();
+  if (t.id === "usePin") { if (confirm("Check in with your PIN only? Rahul will see these as PIN check-ins.")) { pinChoice = true; me.pinOnly = true; render(); } return; }
+  if (t.id === "push") return enablePush();
+  if (t.dataset.day) { teamDate = t.dataset.day; return vTeam(); }
+  if (t.dataset.mon) { monthKey = t.dataset.mon; return vMonth(); }
+  if (t.id === "setTruck") {
+    if (!confirm("Set the truck's location to where you're standing now? Do this next to the truck.")) return;
+    try { busy("Getting an accurate fix (up to 15 seconds)…"); const f = await bestFix(15000);
+      busy("Saving…"); const r = await call("hr_truck", { lat: f.lat, lng: f.lng, acc: f.acc, radius: me.radius }); busy("");
+      toast("Truck location saved (±" + Math.round(f.acc) + " m) ✓"); await loadMe(); }
+    catch (e) { busy(""); toast(e.denied ? "Allow location for this app first." : "Couldn't save the location. Try again outside.", 4500); }
+    return;
+  }
+  if (t.id === "saveRad") { try { const r = await call("hr_truck", { radius: +$("#rad").value }); me.radius = r.settings.radius; toast("Saved ✓ " + me.radius + " m"); } catch (e) { toast("Couldn't save."); } return; }
+  if (t.dataset.unlink) { if (!confirm("Unlink " + t.dataset.unlink + "'s phone? They'll need to link their phone again.")) return; try { await call("hr_unlink", { name: t.dataset.unlink }); toast("Unlinked"); vSettings(); } catch (e) { toast("Couldn't unlink."); } }
+});
+
+/* ---------- PIN lock (asked on every launch, and after 5 minutes away) ---------- */
+function lockUp(msg) { ME.pin = ""; me = null; team = null; month = null; $("#nav").hidden = true; $("#main").innerHTML = ""; $("#head").innerHTML = ""; $("#lk").hidden = false; $("#lkMsg").textContent = msg || ""; $("#lkPin").value = ""; setTimeout(() => $("#lkPin").focus(), 50); }
+$("#lkForm").onsubmit = async e => {
+  e.preventDefault(); const p = $("#lkPin").value.trim(); if (!p) return;
+  $("#lkGo").disabled = true; $("#lkMsg").textContent = "Checking…"; ME.pin = p;
+  try { const d = await call("login"); ME.name = d.name; ME.role = d.role; $("#lk").hidden = true; $("#lkMsg").textContent = ""; $("#nav").hidden = false; await loadMe(); route(); startWatch(); }
+  catch (err) { ME.pin = ""; $("#lkMsg").textContent = err.code === "pin" ? "Wrong PIN" : err.code === "locked" ? "Too many wrong PINs. Try again in 15 minutes." : "Couldn't connect. Check your internet."; }
+  finally { $("#lkGo").disabled = false; }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { away = Date.now(); return; }
+  if (ME.pin && away && Date.now() - away > 300000) return lockUp("Enter your PIN to continue.");
+  if (ME.pin) { loadMe().catch(() => {}); if (view === "team") { team = null; } }
+});
+setInterval(() => { if (ME.pin && !document.hidden && view === "team" && teamDate === iso(new Date())) { team = null; vTeam(); } }, 60000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/staff/sw.js", { scope: "/staff/" }).catch(() => {});
+lockUp();
+})();
+</script>
+</body>
+</html>
