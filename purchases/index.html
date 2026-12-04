@@ -387,7 +387,7 @@ function lockUp(msg){PIN='';try{localStorage.removeItem('pm-pin');localStorage.r
 $('lkForm').onsubmit=async ev=>{ev.preventDefault();const p=$('lkPin').value.trim();if(!p)return;
   if(!API){$('lkMsg').textContent='The app isn\'t connected to its Google Script yet.';return}
   $('lkGo').disabled=true;$('lkMsg').textContent='Checking…';PIN=p;
-  try{const d=await call('login');WHO=d.name||'';try{localStorage.setItem('pm-pin',PIN);localStorage.setItem('pm-who',WHO)}catch(e){}$('lk').classList.add('hidden');$('lkMsg').textContent='';loadAll()}
+  try{const d=await call('login');if(d.role==='Staff'){PIN='';$('lkMsg').textContent='This PIN is for Daily Orders only.';return}WHO=d.name||'';try{localStorage.setItem('pm-pin',PIN);localStorage.setItem('pm-who',WHO)}catch(e){}$('lk').classList.add('hidden');$('lkMsg').textContent='';loadAll()}
   catch(e){PIN='';$('lkMsg').textContent=e.code==='pin'?'Wrong PIN':e.code==='locked'?'Too many wrong PINs. Try again in 15 minutes.':'Couldn\'t connect. Check your internet.'}
   finally{$('lkGo').disabled=false}};
 

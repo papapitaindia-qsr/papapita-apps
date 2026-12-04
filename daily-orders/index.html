@@ -149,6 +149,14 @@ h2.sh{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 0}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .toast.show{opacity:1}
 [hidden]{display:none!important}
+.lk{position:fixed;inset:0;z-index:60;background:var(--orange);display:grid;place-items:center;padding:24px}
+.lkc{background:var(--paper);color:var(--ink);border-radius:24px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2);font-family:var(--body)}
+.lkt{font:400 30px/1 var(--display)}
+.lkc p{margin:8px 0 14px;color:var(--muted)}
+.lkc input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;background:var(--wash);color:var(--ink);text-align:center;font:600 26px var(--body);letter-spacing:.4em;box-sizing:border-box}
+.lkc button{margin-top:12px;width:100%;height:52px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:400 20px var(--display);cursor:pointer}
+.lkc button:disabled{opacity:.6}
+.lkm{min-height:22px;margin-top:10px;color:#C4221A;font-weight:700}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -191,6 +199,7 @@ h2.sh{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 0}
 <div class="dock">
   <div class="wrap" id="dock"></div>
 </div>
+<div class="lk" id="lk" hidden><form class="lkc" id="lkForm"><div class="lkt">Papa Pita</div><p>Daily vendor order · enter your PIN</p><input id="lkPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="PIN"><button id="lkGo" type="submit">Open</button><div class="lkm" id="lkMsg" role="alert"></div></form></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -402,7 +411,7 @@ function snapshot(){
   const prev=hist[order.date]||{};
   const snap={date:order.date,by:settings.name||"",total:d.total,missing:d.missing,logged:prev.logged&&prev.sig===sigOf(d)?true:false,sig:sigOf(d),
     rows:d.rows.map(r=>({n:r.short,drop:r.drop,c:r.lines.length,t:Math.round(r.t),m:r.missing,items:r.lines.map(l=>l.n+" "+qtyText(l.q,l.u)).join(", "),note:(order.notes[r.v.id]||"").trim()}))};
-  hist[order.date]=snap;save(K_HIST,hist);return snap;
+  hist[order.date]=snap;save(K_HIST,hist);queueSync(snap);return snap;
 }
 function sigOf(d){return d.rows.map(r=>r.short+":"+r.lines.map(l=>l.n+l.q+l.u).join(",")+":"+r.drop+":"+(order.notes[r.v.id]||"").trim()).join("|")}
 function sheetHref(){
@@ -454,6 +463,7 @@ function renderSend(){
 /* ---------- setup view ---------- */
 function renderSetup(){
   $("#setup").innerHTML=`
+    <div class="field"><label>Signed in</label><div style="display:flex;gap:10px;align-items:center"><b>${esc(ME.name||"–")}</b><span class="small">${esc(ME.role||"")}</span><button type="button" class="ghost" id="signOut" style="margin-left:auto">Sign out</button></div></div>
     <div class="field"><label for="sName">Your name</label><input id="sName" value="${esc(settings.name)}" placeholder="e.g. Santosh"><span class="hint">Signs each order.</span></div>
     <div class="field"><label for="sPhone">Contact number on orders</label><input id="sPhone" inputmode="tel" value="${esc(settings.phone)}"></div>
     <div class="field"><label for="sSheet">Google Sheet log link</label><input id="sSheet" inputmode="url" value="${esc(settings.sheetUrl||"")}" placeholder="https://script.google.com/macros/s/…/exec"><span class="hint">Rahul sets this up once. Each day’s summary then gets a Log to Google Sheet button.</span></div>
@@ -464,19 +474,65 @@ function renderSetup(){
     <div class="numgrid">${CATALOG.map(v=>{const c=CONTACTS[v.id];return `<div class="numrow"><span>${esc(v.name)}</span><span class="small">${c?(typeof c==="object"?"Group: "+esc(c.group):esc(c)):"Not set"}</span></div>`}).join("")}</div>`;
 }
 
+/* ---------- shared history (all phones, via the Papa Pita Purchases script) ---------- */
+const API="https://script.google.com/macros/s/AKfycbzc2FeH8yr0w9_CtOrNPAOY4_XSRx58sgM9qk58dT1yAv5lZbIxg8nEfQ5zmc_tsrZv/exec";
+const ME={pin:load("pp_pin",""),name:load("pp_who",""),role:load("pp_role","")};
+async function call(action,extra){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action,pin:ME.pin},extra||{})),redirect:"follow"});
+  const d=await r.json();if(d&&d.error){const e=new Error(d.error);e.code=d.error;throw e}return d;
+}
+let syncT=0;
+function queueSync(snap){
+  if(!ME.pin||!snap)return;
+  const sig=JSON.stringify([snap.sig,snap.total,snap.rows.map(r=>r.note)]);
+  if(snap.synced===sig)return;
+  clearTimeout(syncT);syncT=setTimeout(async()=>{
+    try{await call("order_save",{snap:Object.assign({},snap,{synced:undefined,logged:undefined})});const h=hist[snap.date];if(h){h.synced=sig;save(K_HIST,hist)}}
+    catch(e){if(e.code==="pin")lockUp("Please enter your PIN again.")}
+  },1200);
+}
+function syncPending(){Object.values(hist).forEach(h=>queueSync(h))}
+let shared=null,sharedErr="",who="all";
+async function loadShared(){
+  if(!ME.pin)return;sharedErr="";
+  try{const d=await call("order_history");shared=d}catch(e){if(e.code==="pin")return lockUp("Please enter your PIN again.");sharedErr="Couldn’t load history from other phones. Showing this phone only."}
+  if(view==="hist")renderHist();
+}
+/* ---------- PIN lock ---------- */
+function lockUp(msg){ME.pin="";save("pp_pin","");$("#lk").hidden=false;$("#lkMsg").textContent=msg||"";$("#lkPin").value="";setTimeout(()=>$("#lkPin").focus(),50)}
+document.addEventListener("submit",async ev=>{
+  if(ev.target.id!=="lkForm")return;ev.preventDefault();
+  const p=$("#lkPin").value.trim();if(!p)return;$("#lkGo").disabled=true;$("#lkMsg").textContent="Checking…";ME.pin=p;
+  try{const d=await call("login");ME.name=d.name;ME.role=d.role;save("pp_pin",p);save("pp_who",d.name);save("pp_role",d.role);$("#lk").hidden=true;$("#lkMsg").textContent="";syncPending();loadShared();show(view)}
+  catch(e){ME.pin="";$("#lkMsg").textContent=e.code==="pin"?"Wrong PIN":e.code==="locked"?"Too many wrong PINs. Try again in 15 minutes.":"Couldn’t connect. Check your internet."}
+  finally{$("#lkGo").disabled=false}
+});
+
 /* ---------- history view ---------- */
 function renderHist(){
-  const days=Object.values(hist).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!days.length){$("#hist").innerHTML=`<div class="empty">No orders saved yet. Each day’s order is saved here when you open Review &amp; send.</div>`;return}
+  const local=Object.values(hist).map(h=>Object.assign({},h,{who:ME.name}));
+  let days;
+  if(shared){
+    const seen=new Set(shared.orders.map(o=>o.date+"|"+o.who));
+    days=shared.orders.concat(local.filter(h=>h.rows&&h.rows.length&&!seen.has(h.date+"|"+h.who)));
+  }else days=local;
+  const people=[...new Set(days.map(d=>d.who).filter(Boolean))].sort();
+  if(who!=="all"&&!people.includes(who))who="all";
+  if(who!=="all")days=days.filter(d=>d.who===who);
+  days.sort((a,b)=>b.date.localeCompare(a.date)||String(a.who).localeCompare(String(b.who)));
+  const all=shared&&shared.all;
+  const head=`<p class="small" style="margin:0">${!shared&&!sharedErr?"Loading orders from all phones…":sharedErr?esc(sharedErr):all?"Orders from every phone.":"Your orders from every phone you've used."}</p>
+    ${all&&people.length>1?`<div class="field"><label for="hWho">Ordered by</label><select id="hWho"><option value="all">Everyone</option>${people.map(p=>`<option${p===who?" selected":""}>${esc(p)}</option>`).join("")}</select></div>`:""}`;
+  if(!days.length){$("#hist").innerHTML=head+`<div class="empty">No orders saved yet. Each day’s order is saved here when you open Review &amp; send.</div>`;return}
   const months={};days.forEach(d=>{const k=d.date.slice(0,7);(months[k]=months[k]||[]).push(d)});
-  $("#hist").innerHTML=Object.entries(months).map(([k,list])=>{
+  $("#hist").innerHTML=head+Object.entries(months).map(([k,list])=>{
     const [y,m]=k.split("-").map(Number),label=new Date(y,m-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
     const total=list.reduce((a,d)=>a+d.total,0),byV={};
     list.forEach(d=>d.rows.forEach(r=>{byV[r.n]=(byV[r.n]||0)+r.t}));
     const vt=Object.entries(byV).sort((a,b)=>b[1]-a[1]).map(([n,t])=>esc(n)+" "+inr(t)).join(", ");
     return `<section class="month"><div class="mhead"><h2>${esc(label)}</h2><b>${inr(total)}</b></div>
       <p class="vtot" style="margin:0">${vt}</p>
-      ${list.map(d=>`<details class="day"><summary><span class="l">${esc(niceDate(d.date))}${d.logged?`<span class="tag ok">In sheet</span>`:""}</span><span>${inr(d.total)}${d.missing?"+":""}</span></summary>
+      ${list.map(d=>`<details class="day"><summary><span class="l">${esc(niceDate(d.date))}${all&&d.who?`<span class="tag">${esc(d.who)}</span>`:""}${d.logged?`<span class="tag ok">In sheet</span>`:""}</span><span>${inr(d.total)}${d.missing?"+":""}</span></summary>
         <table class="sumtable"><tbody>${d.rows.map(r=>`<tr><td>${esc(r.n)}<span class="sub">${esc(r.drop)}: ${esc(r.items)}</span></td><td>${r.t?inr(r.t)+(r.m?"+":""):"–"}</td></tr>`).join("")}</tbody></table>
       </details>`).join("")}
     </section>`;
@@ -488,7 +544,7 @@ function show(v){
   view=v;
   $("#viewOrder").hidden=v!=="order";$("#viewSend").hidden=v!=="send";$("#viewSetup").hidden=v!=="setup";$("#viewHist").hidden=v!=="hist";
   $("#btnSetup").hidden=v==="setup";$("#btnHist").hidden=v==="hist";
-  if(v==="hist")renderHist();
+  if(v==="hist"){renderHist();loadShared()}
   if(v==="order"){renderChips();renderList()}
   if(v==="send")renderSend();
   if(v==="setup")renderSetup();
@@ -580,6 +636,7 @@ document.addEventListener("click",e=>{
   }
   if(t.dataset.send){const sv=CATALOG.find(x=>x.id===t.dataset.send),sc=contactOf(sv.id);if(sc.group){const m=message(sv);let ok=false;try{const ta=document.createElement("textarea");ta.value=m;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,m.length);ok=document.execCommand("copy");ta.remove()}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(m).then(()=>{ok=true}).catch(()=>{});setTimeout(()=>toast(ok?"Order copied. In “"+sc.group+"”, hold the message box and tap Paste.":"Couldn’t copy. Use the Copy button on the card."),300)}order.sent[t.dataset.send]=true;persist();setTimeout(()=>{renderSend();renderDock()},400);return}
   if(t.id==="shareImg"){shareImage(t);return}
+  if(t.id==="signOut"){if(confirm("Sign out of this phone?")){save("pp_who","");save("pp_role","");ME.name="";ME.role="";shared=null;lockUp()}return}
   if(t.id==="logSheet"){if(hist[order.date]){hist[order.date].logged=true;save(K_HIST,hist)}setTimeout(renderSend,400);return}
   if(t.dataset.copy){
     const v=CATALOG.find(x=>x.id===t.dataset.copy);
@@ -615,11 +672,13 @@ document.addEventListener("input",e=>{
   if(t.id==="sSum"){settings.sumNums=t.value;save(K_SET,settings)}
   if(t.id==="sSheet"){settings.sheetUrl=t.value.trim();save(K_SET,settings)}
   if(t.dataset.drop!==undefined){settings.drop[t.dataset.drop]=t.value;save(K_SET,settings);delete order.sent[t.dataset.drop];persist();return}
+  if(t.id==="hWho"){who=t.value;renderHist();return}
   if(t.id==="sPlaces"){const ps=t.value.split("\n").map(x=>x.trim()).filter(Boolean);if(ps.length){settings.places=ps;save(K_SET,settings)}}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.addname){e.preventDefault();document.querySelector(`[data-add="${e.target.dataset.addname}"]`).click()}});
 
 show("order");
+if(ME.pin){syncPending()}else lockUp();
 </script>
 </body>
 </html>
