@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Papa Pita Daily Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#A6DDF5; --sky-ink:#0E3B52; --orange:#F2661B; --orange-ink:#FFFFFF;
+  --ink:#1A1A1A; --muted:#6B665F; --paper:#FFFFFF; --wash:#F6F3EE; --line:#E7E1D8;
+  --wa:#1E9E52; --wa-ink:#FFFFFF; --bubble:#DFF6CC; --bubble-ink:#13240C; --sent:#1E9E52;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Baloo 2","Segoe UI",Roboto,system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --sky:#16394A; --sky-ink:#CDEBFA; --orange:#FF7A33; --ink:#F3EFE9; --muted:#A9A39A;
+    --paper:#151515; --wash:#1E1E1E; --line:#2E2C29; --bubble:#203A1C; --bubble-ink:#E4F6D6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --sky:#16394A; --sky-ink:#CDEBFA; --orange:#FF7A33; --ink:#F3EFE9; --muted:#A9A39A;
+  --paper:#151515; --wash:#1E1E1E; --line:#2E2C29; --bubble:#203A1C; --bubble-ink:#E4F6D6;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sky)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+
+.wrap{max-width:640px;margin:0 auto}
+header.top{background:var(--sky);color:var(--sky-ink);padding:18px 18px 16px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-size:30px;line-height:1;letter-spacing:.5px;margin:0}
+.brand small{display:block;font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0;margin-top:6px;opacity:.85}
+.iconbtn{border:2px solid var(--sky-ink);background:transparent;color:var(--sky-ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.datebar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.datebar label{font-weight:600;font-size:15px}
+.datebar input{border:0;border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink);font-weight:600}
+
+nav.chips{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.chiprow{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip .n{background:var(--orange);color:var(--orange-ink);border-radius:999px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.chip.has{border-color:var(--orange)}
+.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.searchrow{padding:0 14px 10px}
+.search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--wash)}
+
+main{padding:4px 0 140px}
+section.vendor{padding:18px 14px 8px;border-bottom:8px solid var(--wash)}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.drop{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:600}
+.drop select{flex:1;max-width:260px;border:1.5px solid var(--orange);border-radius:10px;padding:6px 10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700}
+.smlabel{font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 -4px 2px}
+.field textarea{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper);resize:vertical}
+.vname{font-family:var(--display);font-size:22px;line-height:1.1;margin:0;font-weight:400}
+.vcat{color:var(--muted);font-size:14px;font-weight:500}
+.linkbtn{background:none;border:0;color:var(--orange);font-weight:700;font-size:14px;padding:4px 0;white-space:nowrap}
+.group{margin-top:12px}
+.gname{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 2px;padding-left:2px}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line)}
+.row.on .iname{font-weight:700}
+.row.on{background:linear-gradient(90deg,color-mix(in srgb,var(--orange) 9%,transparent),transparent 70%)}
+.iname{font-size:15.5px;line-height:1.25}
+.iname .x{border:0;background:none;color:var(--muted);font-size:13px;padding:0 4px;margin-left:4px}
+.unit.pack{border-style:solid;color:var(--ink);font-size:12.5px;max-width:118px;white-space:normal;line-height:1.15;padding:3px 7px}
+.unit.multi::after{content:" ⇄";color:var(--orange)}
+.unit{border:1.5px dashed var(--line);background:none;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;color:var(--muted);min-width:52px}
+.stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{border:0;background:var(--wash);width:36px;height:36px;font-size:20px;font-weight:700;line-height:1}
+.stepper input{width:52px;border:0;text-align:center;height:36px;background:var(--paper);font-weight:700;font-size:16px}
+.row.on .stepper{border-color:var(--orange)}
+.extra{margin-top:10px;display:grid;gap:8px}
+.addline{display:flex;gap:8px}
+.addline input,.note{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);width:100%}
+.addline button{border:0;background:var(--ink);color:var(--paper);border-radius:10px;padding:0 14px;font-weight:700}
+.note{resize:vertical;min-height:40px}
+.empty{padding:30px 16px;color:var(--muted);text-align:center}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;gap:10px;align-items:center}
+.dock .sum{flex:1;font-size:14px;color:var(--muted);line-height:1.2}
+.dock .sum b{color:var(--ink);font-size:16px}
+.cta{border:0;background:var(--orange);color:var(--orange-ink);border-radius:14px;padding:12px 18px;font-family:var(--display);font-size:18px;letter-spacing:.3px}
+.cta[disabled]{opacity:.4}
+.ghost{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:11px 14px;font-weight:700}
+
+/* send view */
+.sendlist{padding:12px 14px 140px;display:grid;gap:22px}
+.scard h3{margin:0;font-family:var(--display);font-weight:400;font-size:20px}
+.smeta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.smeta span{font-size:13px;color:var(--muted)}
+.bubble{background:var(--bubble);color:var(--bubble-ink);border-radius:4px 16px 16px 16px;padding:10px 12px;white-space:pre-wrap;font-size:14.5px;line-height:1.4;position:relative;max-width:100%;overflow-wrap:anywhere}
+.sactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.wa{display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:var(--wa-ink);text-decoration:none;border-radius:12px;padding:10px 16px;font-weight:700}
+.wa svg{width:18px;height:18px}
+.small{font-size:13px;color:var(--muted)}
+.sentmark{color:var(--sent);font-weight:700;font-size:14px}
+.warn{font-size:13px;color:var(--orange);font-weight:600}
+.sheetbtn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);text-decoration:none;border-radius:12px;padding:10px 16px;font-weight:700}
+.month{display:grid;gap:8px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.mhead h2{margin:0;font-family:var(--display);font-weight:400;font-size:22px}
+.mhead b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--orange)}
+.vtot{font-size:14px;color:var(--muted);line-height:1.5}
+details.day{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+details.day summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-weight:700}
+details.day summary::-webkit-details-marker{display:none}
+details.day summary span.l{display:flex;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--wash);color:var(--muted)}
+.tag.ok{background:color-mix(in srgb,var(--wa) 16%,transparent);color:var(--wa)}
+details.day table{margin-top:6px}
+.sumcard{border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.sumcard.ready{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 6%,var(--paper))}
+.sumcard h3{margin:0;font-family:var(--display);font-weight:400;font-size:22px}
+.sumtable{width:100%;border-collapse:collapse;font-size:14.5px}
+.sumtable td{padding:6px 0;border-top:1px solid var(--line);vertical-align:top}
+.sumtable td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
+.sumtable .sub{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+.sumtable tr.total td{border-top:2px solid var(--ink);font-family:var(--display);font-size:19px;font-weight:400;padding-top:8px}
+.sumtable tr.total td:last-child{color:var(--orange)}
+
+/* setup view */
+.setup{padding:14px 14px 140px;display:grid;gap:18px}
+.field{display:grid;gap:4px}
+.field label{font-weight:700;font-size:14px}
+.field input{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--paper)}
+.field .hint{font-size:13px;color:var(--muted)}
+.numgrid{display:grid;gap:10px}
+.numrow{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center}
+.numrow span{font-size:14.5px;font-weight:600;line-height:1.2}
+.numrow input{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper);width:100%}
+h2.sh{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 0}
+
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandrow">
+      <h1 class="brand">Papa Pita<small>Daily vendor order</small></h1>
+      <div style="display:flex;gap:8px"><button class="iconbtn" id="btnHist" type="button">History</button><button class="iconbtn" id="btnSetup" type="button">Setup</button></div>
+    </div>
+    <div class="datebar">
+      <label for="ddate">Delivery on</label>
+      <input type="date" id="ddate">
+    </div>
+  </div>
+</header>
+
+<div id="viewOrder">
+  <nav class="chips" aria-label="Vendors">
+    <div class="wrap">
+      <div class="chiprow" id="chips"></div>
+      <div class="searchrow"><input class="search" id="search" type="search" placeholder="Find an item, e.g. paneer" aria-label="Find an item"></div>
+    </div>
+  </nav>
+  <main class="wrap" id="list"></main>
+</div>
+
+<div id="viewSend" hidden>
+  <div class="wrap sendlist" id="sendlist"></div>
+</div>
+
+<div id="viewHist" hidden>
+  <div class="wrap setup" id="hist"></div>
+</div>
+
+<div id="viewSetup" hidden>
+  <div class="wrap setup" id="setup"></div>
+</div>
+
+<div class="dock">
+  <div class="wrap" id="dock"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CATALOG = [{"id":"jb","name":"Jaiswal Brother","cat":"Vegetables","groups":[{"g":"Vegetables","items":[["Onion","kg",40],["Tomato","kg",35],["Potato","kg",28],["Ginger","kg",86],["Garlic, Indian","kg",240],["Garlic, China","kg",240],["Green Chillies","kg",70],["Red Chillies, Fresh","kg",120],["Bhavnagari Chilli","kg",80],["Capsicum, Green","kg",52],["Cabbage","kg",32],["Cauliflower","kg",48],["Carrot","kg",34],["Beetroot","kg",32],["Cucumber","kg",32],["French Beans","kg",70],["Palak","kg",45],["Brinjal, Big","kg",44],["Karela","kg",58],["Parwal","kg",60],["Raw Mango","kg",150],["Stuff Bhaji","kg",40],["Lime","pcs",5],["Spring Onion","bunch",25]]},{"g":"Exotic vegetables","items":[["Iceberg Lettuce","kg",120],["Rocket (Arugula)","kg",200],["English Cucumber","kg",70],["Red Cabbage","kg",140],["Red Capsicum","kg",160],["Yellow Capsicum","kg",160],["Zucchini, Green","kg",120],["Zucchini, Yellow","kg",120],["Mushroom","pkt",50],["Leeks","kg",180],["Turnip","kg",120],["White Onion","kg",140],["Thai Bird Chilli","kg",800]]},{"g":"Herbs","items":[["Coriander","bunch",25],["Mint","bunch",15],["Dill","bunch",60],["Parsley","kg",160],["Thyme","kg",600],["Oregano, Fresh","kg",600]]},{"g":"Fruits","items":[["Pomegranate","kg",180]]}]},{"id":"mcc","name":"Mashallah Chicken Center","cat":"Poultry","groups":[{"g":"Poultry","items":[["Chicken Boneless Leg","kg",280],["Chicken Boneless Breast","kg",280],["Chicken Curry Cut","kg",200]]}]},{"id":"jd","name":"Jaiswal Dairy","cat":"Paneer","groups":[{"g":"Paneer","items":[["Paneer, Malai","kg",360]]}]},{"id":"st","name":"Sarthak Trading","cat":"Dairy & frozen","groups":[{"g":"Dairy","items":[["Paneer, Medium Fat","kg",420,[["1 kg pack",1]]],["Mozzarella","kg",500,[["1 kg pack",1]]],["Feta","kg",730],["Parmesan","kg",1300],["Processed Cheese","kg",520,[["1 kg pack",1]]],["Butter","kg",608,[["500 g pack",0.5]]],["Dahi (Curd)","kg",185,[["1 kg pack",1],["kg loose",1]]],["Milk","L",58]]},{"g":"Frozen","items":[["French Fries, 9mm","kg",140,[["2.5 kg pack",2.5]]],["French Fries, Crinkle Cut 11mm","kg",160,[["2.5 kg pack",2.5]]]]}]},{"id":"mmk","name":"MD Maruf Khan","cat":"Mutton","groups":[{"g":"Mutton","items":[["Mutton Kheema","kg",750]]}]},{"id":"pss","name":"Puranchand Supply Solutions LLP","cat":"Local groceries","groups":[{"g":"Flours & rice","items":[["Maida","kg",41],["Semolina (Rawa)","kg",44],["Rice, Mogra","kg",48,[["kg",1],["30 kg bag",30]]],["Rice, Kolam","kg",65,[["kg",1],["30 kg bag",30]]],["Rice, Basmati Sella","kg",115],["Rice, Sella Long Grain","kg",105,[["kg",1],["30 kg bag",30]]]]},{"g":"Pulses","items":[["Chickpeas (Kabuli)","kg",135],["White Rajma","kg",120],["Masoor Dal","kg",88],["Moong Dal","kg",130],["Toor Dal","kg",145],["Roasted Chana Dal","kg",110]]},{"g":"Oils & vinegars","items":[["Sunflower Oil","L",175.33,[["15 L tin",15]]],["Salad Oil","L",280,[["1 L bottle",1]]],["Mustard Oil","L",216,[["1 L bottle",1]]],["Vinegar","L",27,[["bottle",1]]]]},{"g":"Sauces & preserves","items":[["Tomato Ketchup","kg",90,[["1 kg bottle",1]]]]},{"g":"Nuts & seeds","items":[["Cashew, Whole","kg",950],["Sesame Seeds, White (Polished)","kg",210],["Sesame Seeds, White (Regular)","kg",190]]},{"g":"Spices","items":[["Red Chilli Powder","kg",340],["Turmeric Powder","kg",280],["Coriander Powder","kg",260],["Cumin Powder","kg",400],["Cumin Seeds","kg",300],["Garam Masala","kg",874,[["100 g pkt",0.1]]],["Kitchen King Masala","kg",760,[["100 g pkt",0.1],["500 g pkt",0.5]]],["Chaat Masala","kg",699.2,[["500 g pkt",0.5]]],["Black Pepper Powder","kg",144],["Pepper Powder","kg",170],["Black Salt","kg",35],["Fennel Seeds","kg",280],["Fenugreek Seeds","kg",95],["Mustard Seeds","kg",110],["Bay Leaf","kg",120],["Cloves","kg",1000],["Green Cardamom","kg",3700],["Black Cardamom","kg",1950],["Cassia (Split)","kg",300],["Star Anise","kg",580],["Saffron","g",260,[["1 g pack",1]]]]},{"g":"Staples","items":[["Salt","kg",29.44],["Sugar","kg",63],["Brown Sugar","kg",96.8,[["1 kg pkt",1]]],["Jaggery","kg",80],["Soya Chunks (Wadi)","kg",110],["Tea","kg",212.5,[["1.5 kg pkt",1.5]]]]}]},{"id":"fi","name":"Faridi Impex","cat":"Imported groceries","groups":[{"g":"Imported & dry store","items":[["Apple Cider Vinegar","bottle",161,[["bottle",1]]],["Olive Oil, Pomace","L",449.9,[["5 L can",5]]],["Olive Oil, Extra Virgin","L",700,[["1 L bottle",1]]],["Truffle Oil","L",6400,[["250 ml bottle",0.25]]],["Tabasco Sauce, Red","L",1273.33,[["150 ml bottle",0.15]]],["Dijon Mustard","kg",435.14,[["370 g bottle",0.37]]],["Tahini","kg",480.56,[["1 kg tin",1,525],["18 kg drum",18,8650]]],["Peri Peri Marinade","kg",425,[["1 kg pkt",1]]],["Knorr Demi-Glace","kg",560,[["500 g pkt",0.5]]],["Green Olives, Pitted","kg",216.67,[["3.1 kg tin",3.1,650],["450 g bottle",0.45]]],["Black Olives, Pitted","kg",216.67,[["3.1 kg tin",3.1,650],["450 g bottle",0.45]]],["Capers","kg",950,[["100 g bottle",0.1]]],["Sun-Dried Tomatoes","tin",175,[["tin",1]]],["Panko Breadcrumbs","kg",140,[["1 kg pkt",1]]],["Cornstarch","kg",48],["Onion Powder","kg",200],["Garlic Powder","kg",150],["Sumac Powder","kg",995,[["1 kg pkt",1]]],["Smoked Paprika Powder","kg",944.44,[["450 g jar",0.45]]],["Sriracha Sauce","L",520.55,[["730 ml bottle",0.73]]],["Oyster Sauce","kg",460.78,[["510 g bottle",0.51]]]]}]},{"id":"seq","name":"SEQ Enterprise","cat":"Imported flour","groups":[{"g":"Flour","items":[["00 Flour","kg",131.67,[["20 kg bag",20]]]]}]},{"id":"sf","name":"Sindhful (Illuminate Foods LLP)","cat":"Prepared foods","groups":[{"g":"Prepared","items":[["Chicken Tikka","kg",1100],["Paneer Tikka","kg",1000],["Makhani Gravy","kg",350]]}]},{"id":"me","name":"Milan Enterprises","cat":"Housekeeping & packaging","groups":[{"g":"Cleaning chemicals","items":[["Floor Cleaner Liquid","L",45],["Dishwash Liquid","L",60],["Handwash Liquid","L",80],["Harpic Toilet Cleaner","L",209],["Phenyl","L",260],["Colin Glass Cleaner Spray","pcs",87],["Air Freshener","pcs",70]]},{"g":"Cleaning tools","items":[["Scotch-Brite with Sponge","pcs",32],["Steel Scrubber","pcs",10],["Kitchen Wiper","pcs",45],["Floor Wiper, Heavy","pcs",170],["Glass Wiper, Rubber 15\"","pcs",220],["Mop Refill 6\"","pcs",110],["Mop Clip","pcs",40],["Mop Rod, Steel 5 ft","pcs",240],["Broom, Hard","pcs",90],["Broom, Soft","pcs",90],["T Brush, Hard","pcs",210],["T Brush with Steel Rod 5 ft","pcs",450],["Dust Pan","pcs",40],["Lobby Dustpan Set with Brush","pcs",750],["Duster, Checked Cloth","pcs",12],["Duster, Microfibre","pcs",35],["Muslin Cloth","m",40],["Wipes 3-in-1","pcs",96],["Bucket 16 L","pcs",210],["Bucket 5 L","pcs",80],["Mug, Plastic","pcs",35],["Spray Bottle 750 ml","pcs",40],["Pedal Dustbin with Wheels 65 L","pcs",1650]]},{"g":"Kitchen disposables","items":[["Hand Gloves, Latex White","box",300],["Hand Gloves, Nitrile Black","box",300],["Disposable Cap, Non-woven","pkt",70]]},{"g":"Paper & wraps","items":[["Cling Film Roll 600 m","pcs",450],["Silver Foil 72 m","pcs",390],["Tissue Roll, HRT 2 kg","pcs",280],["Toilet Roll, Big","pcs",30]]},{"g":"Garbage bags","items":[["Garbage Bag, Biodegradable 40x50 Green","kg",130],["Garbage Roll, Biodegradable 19x21","pcs",30],["Garbage Roll, Biodegradable 29x39","pcs",50]]},{"g":"Bags & containers","items":[["Lock Bag 7x10","pkt",250],["Lock Bag 8x10","pkt",350],["Lock Bag 10x12","pkt",450],["Lock Bag 10x14","pkt",550],["Lock Bag 16x12","pkt",750],["Paper Bag 8.5x13x5","kg",100],["Paper Hand Bag 10x8x7.5\"","pcs",10],["Plastic Container 50 ml, White","pcs",2]]}]},{"id":"pg","name":"Pappco Greenware","cat":"Packaging","groups":[{"g":"Packaging","items":[["Sandwich Box, Perforated 4.5x2x4 in","pcs",13.16],["Sandwich Box Tray 4.5x2x2.25 in","pcs",8.46],["Bagasse Container 1050ml, Hexagonal","pcs",8.23],["Bagasse Lid, Hexagonal","pcs",7.07],["Bagasse Tray, 2D Rectangular","pcs",3.07],["Snapit Container 500ml","pcs",5.96],["Snapit Lid, PP Rectangular","pcs",3.34],["Paper Tub 50ml, Base","pcs",0.63],["Paper Tub Lid, 62mm","pcs",0.98],["PET U-Cup 360ml","pcs",4.99],["Sipper Lid, PET 90mm","pcs",1.2],["Pouch, OGR 15x4.5x20.5 cm","pcs",1.64],["Butter Paper, Greaseproof 10x10 in","pcs",0.75],["Cornstarch Fork, 16 cm","pcs",1.33],["Cornstarch Spoon, 16 cm","pcs",1.33],["Round Sticker, 2 in","pcs",0.4],["Tamper-Proof Sticker, 1x4 in","pcs",0.4]]}]},{"id":"jh","name":"Justi Hospitality","cat":"Aerated beverages","groups":[{"g":"Beverages","items":[["Coca-Cola Can 300ml","crate of 24",624,[["crate of 24",1]]],["Coke Zero Can 300ml","crate of 24",624,[["crate of 24",1]]],["Diet Coke Can 330ml","crate of 24",781.43,[["crate of 24",1]]],["Thums Up Can 300ml","crate of 24",624,[["crate of 24",1]]],["Red Bull Can 250ml","crate of 24",1821.43,[["crate of 24",1]]],["Dukes Soda 750ml","crate of 24",369.52,[["crate of 24",1]]],["Bisleri Water 500ml","crate of 24",185.71,[["crate of 24",1]]]]}]},{"id":"lq","name":"LQII","cat":"Frozen beverages","groups":[{"g":"Beverages","items":[["Peach Iced Tea","kg",520,[["case (48 × 50 g)",2.4]]],["Kiwi Berry Lemonade","kg",560,[["case (48 × 50 g)",2.4]]],["Jamun Kala Khatta","kg",350,[["case (24 × 100 g)",2.4]]],["Virgin Picante","kg",350,[["case (24 × 100 g)",2.4]]],["Choco Banana Dates","kg",466.67,[["case (15 × 150 g)",2.25]]]]}]},{"id":"bs","name":"Banta Soda","cat":"Aerated beverages","groups":[{"g":"Banta","items":[["Banta, Ginger Lemon","pcs",25,[["crate of 24",24],["bottle",1]]],["Banta, Kala Khatta","pcs",25,[["crate of 24",24],["bottle",1]]],["Banta, Red Guava","pcs",25,[["crate of 24",24],["bottle",1]]]]}]},{"id":"sbf","name":"Salt by Flavia","cat":"Desserts","groups":[{"g":"Desserts","items":[["Carrot Cake Slice","pcs",79.14],["Chocolate Fudge Slice","pcs",79.14]]}]}]
+;
+const UNITS = ["kg","g","pcs","pkt","bunch","L","box","case","dozen","m"];
+const K_ORDER="pp_order_v1", K_SET="pp_settings_v1", K_LAST="pp_last_v1";
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+function isoLocal(d){const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function defaultDate(){const d=new Date();if(d.getHours()>=12)d.setDate(d.getDate()+1);return isoLocal(d)}
+const K_HIST="pp_history_v1";let hist=load(K_HIST,{});
+const settings = Object.assign({name:"",phone:"08356073004",sumNums:"",sheetUrl:"",places:["Khar Central Kitchen","Food Truck"],drop:{},numbers:{},custom:{}}, load(K_SET,{}));
+const CONTACTS={jb:"9221967655",mcc:"9769057787",jd:"9324404859",st:"9819526870",mmk:"9820409469",pss:{group:"Puranchand x Papa Pita",invite:"https://chat.whatsapp.com/CBqcyjAEQyB3BnE2aPGmi4"},fi:{group:"Third Shot ( Papa Pita ) Deals Faridi.",invite:"https://chat.whatsapp.com/GVYXrOkFoRE2PLA2jjTLxZ"},seq:"7400251343",sf:"8879594805",me:"9821680230",pg:{group:"Papa Pita x Pappco Greenware",invite:"https://chat.whatsapp.com/JkGFcnVbGu52AmW2fKDblX"},jh:"7840905124",lq:"9667756138",bs:"9664711313",sbf:"9833837263"};
+const SUMMARY_TO=["7021290740"];
+if(!settings.name)settings.name="Chef Rahul Desai";
+function contactOf(vid){const c=CONTACTS[vid];if(!c)return{num:waNumber(settings.numbers[vid])};if(typeof c==="object")return{group:c.group,invite:c.invite||""};return{num:waNumber(c)}}
+if(!Array.isArray(settings.places)||!settings.places.length)settings.places=["Khar Central Kitchen","Food Truck"];
+function dropOf(vid){const d=settings.drop[vid];return settings.places.includes(d)?d:settings.places[0]}
+let order = Object.assign({date:defaultDate(),qty:{},units:{},notes:{},sent:{}}, load(K_ORDER,{}));
+let last = load(K_LAST,{});
+let view="order", filter="";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=(v,n)=>v+"|"+n;
+
+function vendorItems(v){
+  const groups=v.groups.map(g=>({g:g.g,items:g.items.map(([n,u,r,packs])=>({n,u,r,packs:packs||null,custom:false}))}));
+  const c=settings.custom[v.id]||[];
+  if(c.length)groups.push({g:"Added by you",items:c.map(x=>({n:x.n,u:x.u,r:null,custom:true}))});
+  return groups;
+}
+function defUnit(it){return it.packs?it.packs[0][0]:it.u}
+function unitOf(vid,it){const u=order.units[key(vid,it.n)];if(u&&(!it.packs||it.packs.some(p=>p[0]===u)))return u;return defUnit(it)}
+function qtyText(q,u){return /^(\d|crate|bottle|tin|box|case|kg loose)/.test(u)?fmtQ(q)+" × "+u:fmtQ(q)+" "+u}
+function qtyOf(vid,n){return Number(order.qty[key(vid,n)]||0)}
+function stepFor(u){return u==="g"?50:1}
+function fmtQ(q){return Number.isInteger(q)?String(q):String(Math.round(q*1000)/1000)}
+function persist(){save(K_ORDER,order)}
+
+function linesFor(v){
+  const out=[];
+  vendorItems(v).forEach(g=>g.items.forEach(it=>{const q=qtyOf(v.id,it.n);if(q>0)out.push({n:it.n,q,u:unitOf(v.id,it),r:it.r})}));
+  return out;
+}
+function vendorCount(v){return linesFor(v).length}
+
+function niceDate(iso){
+  if(!iso)return"";const [y,m,d]=iso.split("-").map(Number);const dt=new Date(y,m-1,d);
+  return dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+}
+function message(v){
+  const L=linesFor(v);
+  const head=["*Papa Pita – Order for "+v.name.replace(/\s*\(.*\)$/,"")+"*",
+    "Delivery: "+niceDate(order.date),
+    "Deliver to: "+dropOf(v.id)];
+  const body=L.map((l,i)=>(i+1)+". "+l.n+" – "+qtyText(l.q,l.u));
+  const tail=[];
+  tail.push("","Please confirm availability and send the bill with the delivery. Thank you!");
+  const sig="– "+(settings.name?settings.name+", ":"")+"Papa Pita"+(settings.phone?" ("+settings.phone+")":"");
+  tail.push(sig);
+  const note=(order.notes[v.id]||"").trim();
+  if(note)tail.push("","*Special mention:*",note);
+  return head.join("\n")+"\n\n"+body.join("\n")+"\n"+tail.join("\n");
+}
+function waNumber(raw){
+  let d=String(raw||"").replace(/\D/g,"");
+  if(!d)return"";
+  if(d.length===11&&d.startsWith("0"))d=d.slice(1);
+  if(d.length===10)d="91"+d;
+  return d;
+}
+function estimate(v){let t=0,missing=0;linesFor(v).forEach(l=>{const it=vendorItems(v).flatMap(g=>g.items).find(i=>i.n===l.n);const pk=it&&it.packs?it.packs.find(p=>p[0]===l.u):null;if(pk&&pk[2]!=null)t+=pk[2]*l.q;else if(it&&it.r!=null&&pk&&pk[1]!=null)t+=it.r*pk[1]*l.q;else if(it&&it.r!=null&&!pk&&l.u===it.u)t+=it.r*l.q;else missing++});return{t,missing}}
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+
+/* ---------- order view ---------- */
+function renderChips(){
+  $("#chips").innerHTML=CATALOG.map(v=>{const c=vendorCount(v);return `<button type="button" class="chip${c?" has":""}${v.id===activeVid?" active":""}" data-jump="${v.id}">${esc(v.name.replace(/\s*\(.*\)$/,"").replace(/ Supply Solutions LLP/,""))}${c?`<span class="n">${c}</span>`:""}</button>`}).join("");
+}
+function rowHTML(v,it){
+  const q=qtyOf(v.id,it.n),u=unitOf(v.id,it);
+  return `<div class="row${q>0?" on":""}" data-v="${v.id}" data-n="${esc(it.n)}">
+    <div class="iname">${esc(it.n)}${it.custom?`<button type="button" class="x" data-del aria-label="Remove ${esc(it.n)} from list">✕</button>`:""}</div>
+    <button type="button" class="unit${it.packs?" pack":""}${it.packs&&it.packs.length>1?" multi":""}" data-unit aria-label="Unit for ${esc(it.n)}: ${u}. Tap to change">${u}</button>
+    <div class="stepper"><button type="button" data-dec aria-label="Less ${esc(it.n)}">−</button><input inputmode="decimal" value="${q?fmtQ(q):""}" placeholder="0" aria-label="Quantity of ${esc(it.n)}"><button type="button" data-inc aria-label="More ${esc(it.n)}">+</button></div>
+  </div>`;
+}
+function renderList(){
+  const f=filter.trim().toLowerCase();let any=false;
+  const html=CATALOG.map(v=>{
+    const groups=vendorItems(v).map(g=>({g:g.g,items:g.items.filter(it=>!f||it.n.toLowerCase().includes(f)||v.name.toLowerCase().includes(f))})).filter(g=>g.items.length);
+    if(f&&!groups.length)return"";any=true;
+    const hasLast=last[v.id]&&Object.keys(last[v.id].qty||{}).length;
+    return `<section class="vendor" id="v-${v.id}">
+      <div class="vhead"><div><h2 class="vname">${esc(v.name)}</h2><div class="vcat">${esc(v.cat)}</div></div>
+      ${hasLast?`<button type="button" class="linkbtn" data-repeat="${v.id}">Repeat last order</button>`:""}</div>
+      <div class="drop"><label for="drop-${v.id}">Deliver to</label><select id="drop-${v.id}" data-drop="${v.id}">${settings.places.map(p=>`<option${p===dropOf(v.id)?" selected":""}>${esc(p)}</option>`).join("")}</select></div>
+      ${groups.map(g=>`<div class="group">${groups.length>1||g.g==="Added by you"?`<p class="gname">${esc(g.g)}</p>`:""}${g.items.map(it=>rowHTML(v,it)).join("")}</div>`).join("")}
+      ${f?"":`<div class="extra">
+        <div class="addline"><input data-addname="${v.id}" placeholder="Add an item not in the list" aria-label="New item for ${esc(v.name)}"><button type="button" data-add="${v.id}">Add</button></div>
+        <p class="smlabel">Special mention</p>
+        <textarea class="note" data-note="${v.id}" rows="2" aria-label="Special mention for ${esc(v.name)}" placeholder="Goes below the order, e.g. Send only fresh, firm tomatoes">${esc(order.notes[v.id]||"")}</textarea>
+      </div>`}
+    </section>`;
+  }).join("");
+  $("#list").innerHTML=any?html:`<div class="empty">No item matches “${esc(filter)}”. Clear the search, or add it under the right vendor.</div>`;
+}
+function totals(){let items=0,vendors=0;CATALOG.forEach(v=>{const c=vendorCount(v);if(c){vendors++;items+=c}});return{items,vendors}}
+function renderDock(){
+  const t=totals();
+  if(view==="order"){
+    $("#dock").innerHTML=`<div class="sum">${t.items?`<b>${t.items} item${t.items>1?"s":""}</b><br>${t.vendors} vendor${t.vendors>1?"s":""}`:"Enter quantities to start"}</div><button type="button" class="cta" id="goSend" ${t.items?"":"disabled"}>Review &amp; send</button>`;
+  }else if(view==="send"){
+    const vs=CATALOG.filter(v=>vendorCount(v)),nx=vs.find(v=>!order.sent[v.id]),done=vs.length-vs.filter(v=>!order.sent[v.id]).length;
+    if(nx){
+      const ct=contactOf(nx.id),href=ct.invite||("https://wa.me/"+(ct.num||"")+"?text="+encodeURIComponent(message(nx))),short=nx.name.replace(/\s*\(.*\)$/,"").replace(/ Supply Solutions LLP/,"");
+      $("#dock").innerHTML=`<button type="button" class="ghost" id="goOrder">Edit</button><div class="sum"><b>${done} of ${vs.length}</b><br>sent</div><a class="cta" style="text-decoration:none;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" href="${href}" target="_blank" rel="noopener" data-send="${nx.id}">Send to ${esc(short)}</a>`;
+    }else{
+      $("#dock").innerHTML=`<button type="button" class="ghost" id="goOrder">Edit order</button><div class="sum"></div><button type="button" class="cta" id="newOrder">Start next order</button>`;
+    }
+  }else if(view==="hist"){
+    $("#dock").innerHTML=`<div class="sum">Kept on this phone</div><button type="button" class="cta" id="goOrder">Back to order</button>`;
+  }else{
+    $("#dock").innerHTML=`<div class="sum">Saved on this phone</div><button type="button" class="cta" id="goOrder">Done</button>`;
+  }
+}
+function updateRow(row){
+  const vid=row.dataset.v,n=row.dataset.n,q=qtyOf(vid,n);
+  row.classList.toggle("on",q>0);
+  const inp=row.querySelector("input");if(document.activeElement!==inp)inp.value=q?fmtQ(q):"";
+  renderChips();renderDock();
+}
+function setQty(vid,n,q){
+  q=Math.max(0,Math.round(q*1000)/1000);
+  if(q>0)order.qty[key(vid,n)]=q;else delete order.qty[key(vid,n)];
+  delete order.sent[vid];persist();
+}
+
+/* ---------- send view ---------- */
+const WA_ICON=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg>`;
+function summaryData(){
+  const rows=CATALOG.filter(v=>vendorCount(v)).map(v=>{const e=estimate(v);return{v,short:v.name.replace(/\s*\(.*\)$/,""),drop:dropOf(v.id),lines:linesFor(v),t:e.t,missing:e.missing}});
+  const total=rows.reduce((a,r)=>a+r.t,0),missing=rows.some(r=>r.missing);
+  return{rows,total,missing};
+}
+function summaryText(){
+  const d=summaryData(),out=["*Papa Pita – Daily purchase summary*","Delivery: "+niceDate(order.date)+(settings.name?"\nOrdered by: "+settings.name:""),""];
+  d.rows.forEach(r=>{
+    out.push("*"+r.short+"* ("+r.drop+")"+(r.t?" – approx. "+inr(r.t)+(r.missing?"+":""):""));
+    out.push(r.lines.map(l=>l.n+" "+qtyText(l.q,l.u)).join(", "));
+    const note=(order.notes[r.v.id]||"").trim();if(note)out.push("_Special mention: "+note+"_");
+    out.push("");
+  });
+  out.push("*Approx. total: "+inr(d.total)+(d.missing?"+":"")+"*");
+  out.push(d.rows.length+" vendor"+(d.rows.length>1?"s":"")+", "+d.rows.reduce((a,r)=>a+r.lines.length,0)+" items. Latest rates, before GST.");
+  if(d.missing)out.push("+ some items have no saved rate, so they aren't counted.");
+  return out.join("\n");
+}
+function sumNumbers(){const extra=String(settings.sumNums||"").split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);const out=[...SUMMARY_TO];extra.forEach(n=>{if(!out.some(o=>waNumber(o)===waNumber(n)))out.push(n)});return out}
+function summaryCanvas(){
+  const d=summaryData(),W=1080,pad=64,cs=getComputedStyle(document.documentElement);
+  const disp=cs.getPropertyValue("--display"),body=cs.getPropertyValue("--body");
+  const c=document.createElement("canvas"),x=c.getContext("2d");
+  const wrap=(text,font,maxW)=>{x.font=font;const words=text.split(" "),lines=[];let cur="";words.forEach(w=>{const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines};
+  const itemFont="400 30px "+body,nameFont="400 40px "+disp,amtFont="700 36px "+body;
+  const blocks=d.rows.map(r=>({r,items:wrap(r.lines.map(l=>l.n+" "+qtyText(l.q,l.u)).join(", "),itemFont,W-pad*2)}));
+  let H=320+blocks.reduce((a,b)=>a+150+b.items.length*40,0)+150;
+  c.width=W;c.height=H;
+  x.fillStyle="#FFFFFF";x.fillRect(0,0,W,H);
+  x.fillStyle="#A6DDF5";x.fillRect(0,0,W,250);
+  x.fillStyle="#0E3B52";x.font="400 84px "+disp;x.fillText("Papa Pita",pad,120);
+  x.font="600 36px "+body;x.fillText("Daily purchase summary",pad,175);
+  x.font="500 32px "+body;x.fillText(niceDate(order.date)+(settings.name?"   Ordered by "+settings.name:""),pad,222);
+  let y=320;
+  blocks.forEach(b=>{
+    x.fillStyle="#1A1A1A";x.font=nameFont;x.fillText(b.r.short,pad,y);
+    x.font=amtFont;x.textAlign="right";x.fillText(b.r.t?inr(b.r.t)+(b.r.missing?"+":""):"–",W-pad,y);x.textAlign="left";
+    y+=40;x.fillStyle="#F2661B";x.font="600 26px "+body;x.fillText(b.r.drop,pad,y);
+    y+=42;x.fillStyle="#555049";x.font=itemFont;b.items.forEach(l=>{x.fillText(l,pad,y);y+=40});
+    y+=4;x.fillStyle="#E7E1D8";x.fillRect(pad,y,W-pad*2,2);y+=60;
+  });
+  x.fillStyle="#1A1A1A";x.fillRect(pad,y-30,W-pad*2,4);
+  x.font="400 52px "+disp;x.fillText("Approx. total",pad,y+40);
+  x.fillStyle="#F2661B";x.textAlign="right";x.fillText(inr(d.total)+(d.missing?"+":""),W-pad,y+40);x.textAlign="left";
+  x.fillStyle="#6B665F";x.font="500 26px "+body;x.fillText("Latest rates from the Purchase Rate Master, before GST.",pad,y+95);
+  return c;
+}
+async function shareImage(btn){
+  btn.disabled=true;
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const blob=await new Promise(r=>summaryCanvas().toBlob(r,"image/png"));
+    const name="Papa Pita summary "+order.date+".png";
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}
+    }
+    const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
+    if(!dl){toast("Image sharing isn’t available here. Send the text summary instead.");return}
+    try{await dl.save({filename:name,data:blob});toast("Image ready. Share it on WhatsApp.")}
+    catch(e){if(e&&e.code!=="declined")toast("Couldn’t create the image here. Send the text summary instead.")}
+  }finally{btn.disabled=false}
+}
+function snapshot(){
+  const d=summaryData();if(!d.rows.length)return null;
+  const prev=hist[order.date]||{};
+  const snap={date:order.date,by:settings.name||"",total:d.total,missing:d.missing,logged:prev.logged&&prev.sig===sigOf(d)?true:false,sig:sigOf(d),
+    rows:d.rows.map(r=>({n:r.short,drop:r.drop,c:r.lines.length,t:Math.round(r.t),m:r.missing,items:r.lines.map(l=>l.n+" "+qtyText(l.q,l.u)).join(", "),note:(order.notes[r.v.id]||"").trim()}))};
+  hist[order.date]=snap;save(K_HIST,hist);return snap;
+}
+function sigOf(d){return d.rows.map(r=>r.short+":"+r.lines.map(l=>l.n+l.q+l.u).join(",")+":"+r.drop+":"+(order.notes[r.v.id]||"").trim()).join("|")}
+function sheetHref(){
+  const snap=hist[order.date];if(!settings.sheetUrl||!snap)return"";
+  const payload={d:snap.date,v:snap.rows.map(r=>[r.n,r.drop,r.c,r.items,r.note,r.t])};
+  return settings.sheetUrl.trim()+(settings.sheetUrl.includes("?")?"&":"?")+"data="+encodeURIComponent(JSON.stringify(payload));
+}
+function summaryHTML(vs){
+  const snap=snapshot();
+  const d=summaryData(),all=vs.every(v=>order.sent[v.id]),nums=sumNumbers(),txt=summaryText();
+  return `<section class="sumcard${all?" ready":""}">
+    <h3>Daily summary</h3>
+    <p class="small" style="margin:-6px 0 0">${all?"All vendor orders sent. Now send this summary.":"Send this once all vendor orders are out."}</p>
+    <table class="sumtable"><tbody>
+      ${d.rows.map(r=>`<tr><td>${esc(r.short)}<span class="sub">${esc(r.drop)}, ${r.lines.length} item${r.lines.length>1?"s":""}</span></td><td>${r.t?inr(r.t)+(r.missing?"+":""):"–"}</td></tr>`).join("")}
+      <tr class="total"><td>Approx. total</td><td>${inr(d.total)}${d.missing?"+":""}</td></tr>
+    </tbody></table>
+    <div class="sactions">
+      ${nums.length?nums.map(n=>`<a class="wa" href="https://wa.me/${waNumber(n)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA_ICON}Send to ${esc(n)}</a>`).join(""):`<a class="wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${WA_ICON}Send summary</a>`}
+      <button type="button" class="ghost" id="shareImg">Share as image</button>
+    </div>
+    <div class="sactions">
+      ${settings.sheetUrl?`<a class="sheetbtn" href="${esc(sheetHref())}" target="_blank" rel="noopener" id="logSheet">Log to Google Sheet</a>${snap&&snap.logged?`<span class="sentmark">✓ Logged</span>`:""}`:`<p class="small" style="margin:0">To log purchases to Google Sheets, add the sheet link in Setup.</p>`}
+    </div>
+    ${nums.length?"":`<p class="warn">Add the numbers that should get this summary in Setup.</p>`}
+  </section>`;
+}
+function renderSend(){
+  const vs=CATALOG.filter(v=>vendorCount(v));
+  if(!vs.length){$("#sendlist").innerHTML=`<div class="empty">Nothing to send yet. Go back and enter quantities.</div>`;return}
+  const doneCount=vs.filter(v=>order.sent[v.id]).length;
+  $("#sendlist").innerHTML=`<p class="small" style="margin:0">${doneCount} of ${vs.length} sent. Tap each green button, then hit send in WhatsApp.</p>`+vs.map(v=>{
+    const msg=message(v),ct=contactOf(v.id),num=ct.num||"";
+    const href=ct.invite||("https://wa.me/"+num+"?text="+encodeURIComponent(msg));
+    const e=estimate(v);
+    return `<article class="scard" data-v="${v.id}">
+      <div class="smeta"><h3>${esc(v.name)}</h3><span>${e.t?"Approx. "+inr(e.t)+(e.missing?"+":""):""}</span></div>
+      <div class="bubble">${esc(msg)}</div>
+      <div class="sactions">
+        <a class="wa" href="${href}" target="_blank" rel="noopener" data-send="${v.id}">${WA_ICON}Send on WhatsApp</a>
+        <button type="button" class="ghost" data-copy="${v.id}">Copy</button>
+        ${order.sent[v.id]?`<span class="sentmark">✓ Sent</span>`:""}
+      </div>
+      ${ct.invite?`<p class="warn">Opens “${esc(ct.group)}” directly with the order copied. In the group, press and hold the message box, tap Paste, then send.</p>`:ct.group?`<p class="warn">WhatsApp will open your chat list. Pick the group “${esc(ct.group)}” and hit send.</p>`:num?"":`<p class="warn">No WhatsApp number saved for this vendor, so WhatsApp will ask you to pick the chat.</p>`}
+    </article>`;
+  }).join("")+summaryHTML(vs)+`<p class="small">Approx. totals use the latest rates from the Purchase Rate Master, before GST.</p>`;
+}
+
+/* ---------- setup view ---------- */
+function renderSetup(){
+  $("#setup").innerHTML=`
+    <div class="field"><label for="sName">Your name</label><input id="sName" value="${esc(settings.name)}" placeholder="e.g. Santosh"><span class="hint">Signs each order.</span></div>
+    <div class="field"><label for="sPhone">Contact number on orders</label><input id="sPhone" inputmode="tel" value="${esc(settings.phone)}"></div>
+    <div class="field"><label for="sSheet">Google Sheet log link</label><input id="sSheet" inputmode="url" value="${esc(settings.sheetUrl||"")}" placeholder="https://script.google.com/macros/s/…/exec"><span class="hint">Rahul sets this up once. Each day’s summary then gets a Log to Google Sheet button.</span></div>
+    <div class="field"><label for="sSum">Send daily summary to</label><textarea id="sSum" rows="2" inputmode="tel" placeholder="98XXXXXXXX">${esc(settings.sumNums||"")}</textarea><span class="hint">7021290740 always gets it. Add any extra numbers here, one per line.</span></div>
+    <div class="field"><label for="sPlaces">Delivery points</label><textarea id="sPlaces" rows="3">${esc(settings.places.join("\n"))}</textarea><span class="hint">One per line. These appear in each vendor’s Deliver to list, and each vendor remembers its last choice.</span></div>
+    <h2 class="sh">Vendor WhatsApp contacts</h2>
+    <p class="small" style="margin:-10px 0 0">Built into the app. Ask Rahul if one needs changing.</p>
+    <div class="numgrid">${CATALOG.map(v=>{const c=CONTACTS[v.id];return `<div class="numrow"><span>${esc(v.name)}</span><span class="small">${c?(typeof c==="object"?"Group: "+esc(c.group):esc(c)):"Not set"}</span></div>`}).join("")}</div>`;
+}
+
+/* ---------- history view ---------- */
+function renderHist(){
+  const days=Object.values(hist).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!days.length){$("#hist").innerHTML=`<div class="empty">No orders saved yet. Each day’s order is saved here when you open Review &amp; send.</div>`;return}
+  const months={};days.forEach(d=>{const k=d.date.slice(0,7);(months[k]=months[k]||[]).push(d)});
+  $("#hist").innerHTML=Object.entries(months).map(([k,list])=>{
+    const [y,m]=k.split("-").map(Number),label=new Date(y,m-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    const total=list.reduce((a,d)=>a+d.total,0),byV={};
+    list.forEach(d=>d.rows.forEach(r=>{byV[r.n]=(byV[r.n]||0)+r.t}));
+    const vt=Object.entries(byV).sort((a,b)=>b[1]-a[1]).map(([n,t])=>esc(n)+" "+inr(t)).join(", ");
+    return `<section class="month"><div class="mhead"><h2>${esc(label)}</h2><b>${inr(total)}</b></div>
+      <p class="vtot" style="margin:0">${vt}</p>
+      ${list.map(d=>`<details class="day"><summary><span class="l">${esc(niceDate(d.date))}${d.logged?`<span class="tag ok">In sheet</span>`:""}</span><span>${inr(d.total)}${d.missing?"+":""}</span></summary>
+        <table class="sumtable"><tbody>${d.rows.map(r=>`<tr><td>${esc(r.n)}<span class="sub">${esc(r.drop)}: ${esc(r.items)}</span></td><td>${r.t?inr(r.t)+(r.m?"+":""):"–"}</td></tr>`).join("")}</tbody></table>
+      </details>`).join("")}
+    </section>`;
+  }).join("")+`<p class="small">Approx. amounts at the latest rates when the order was made, before GST.</p>`;
+}
+
+/* ---------- navigation ---------- */
+function show(v){
+  view=v;
+  $("#viewOrder").hidden=v!=="order";$("#viewSend").hidden=v!=="send";$("#viewSetup").hidden=v!=="setup";$("#viewHist").hidden=v!=="hist";
+  $("#btnSetup").hidden=v==="setup";$("#btnHist").hidden=v==="hist";
+  if(v==="hist")renderHist();
+  if(v==="order"){renderChips();renderList()}
+  if(v==="send")renderSend();
+  if(v==="setup")renderSetup();
+  renderDock();window.scrollTo(0,0);
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1800)}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(_){}ta.remove();return ok;
+  }
+}
+
+/* ---------- vendor jump ---------- */
+let activeVid="",scrollLock=0;
+function navOffset(){const nav=document.querySelector("nav.chips");return nav.offsetHeight+(parseFloat(getComputedStyle(nav).top)||0)}
+function markChip(vid){
+  if(vid===activeVid)return;activeVid=vid;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.jump===vid));
+  const chip=document.querySelector(`.chip[data-jump="${vid}"]`),row=$("#chips");
+  if(chip&&row){const l=chip.offsetLeft-row.offsetLeft,r=l+chip.offsetWidth;if(l<row.scrollLeft+8||r>row.scrollLeft+row.clientWidth-8)row.scrollLeft=Math.max(0,l-16)}
+}
+function jumpTo(vid){
+  let s=document.getElementById("v-"+vid);
+  if(!s&&filter){filter="";$("#search").value="";renderList();s=document.getElementById("v-"+vid)}
+  if(!s)return;
+  const y=Math.max(0,s.getBoundingClientRect().top+window.scrollY-navOffset()+2);
+  markChip(vid);
+  glideTo(y);
+}
+let glide=0;
+function stopGlide(){if(glide){cancelAnimationFrame(glide);glide=0}}
+function glideTo(y){
+  stopGlide();
+  const from=window.scrollY,dist=y-from;
+  if(Math.abs(dist)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){scrollLock=Date.now();window.scrollTo(0,y);return}
+  const dur=Math.min(750,Math.max(320,Math.abs(dist)*0.18)),t0=performance.now();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const step=now=>{
+    const p=Math.min(1,(now-t0)/dur);scrollLock=Date.now();
+    window.scrollTo(0,from+dist*ease(p));
+    glide=p<1?requestAnimationFrame(step):0;
+  };
+  glide=requestAnimationFrame(step);
+}
+["touchstart","wheel"].forEach(ev=>window.addEventListener(ev,e=>{if(!e.target.closest||!e.target.closest(".chip"))stopGlide()},{passive:true}));
+let ticking=false;
+window.addEventListener("scroll",()=>{
+  if(view!=="order"||ticking)return;ticking=true;
+  requestAnimationFrame(()=>{ticking=false;if(Date.now()-scrollLock<300)return;
+    const line=navOffset()+12;let cur="";
+    document.querySelectorAll("section.vendor").forEach(s=>{if(s.getBoundingClientRect().top<=line)cur=s.id.slice(2)});
+    if(cur)markChip(cur);
+  });
+},{passive:true});
+
+/* ---------- events ---------- */
+$("#ddate").value=order.date;
+$("#ddate").addEventListener("change",e=>{order.date=e.target.value;order.sent={};persist()});
+$("#btnSetup").addEventListener("click",()=>show("setup"));
+$("#btnHist").addEventListener("click",()=>show("hist"));
+$("#search").addEventListener("input",e=>{filter=e.target.value;renderList()});
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.id==="goSend"){show("send");return}
+  if(t.id==="goOrder"){show("order");return}
+  if(t.id==="newOrder"){
+    const vs=CATALOG.filter(v=>vendorCount(v)),unsent=vs.filter(v=>!order.sent[v.id]).length;
+    if(unsent&&!confirm(unsent+" vendor order"+(unsent>1?"s haven’t":" hasn’t")+" been sent. Clear this order anyway?"))return;
+    snapshot();vs.forEach(v=>{const q={},u={};linesFor(v).forEach(l=>{q[l.n]=l.q;u[l.n]=l.u});last[v.id]={qty:q,units:u}});
+    save(K_LAST,last);
+    const [yy,mm,dd]=order.date.split("-").map(Number);const d=new Date(yy,mm-1,dd+1);
+    order={date:isoLocal(d),qty:{},units:{},notes:{},sent:{}};persist();
+    $("#ddate").value=order.date;show("order");toast("New order started");return;
+  }
+  if(t.dataset.jump){jumpTo(t.dataset.jump);return}
+  if(t.dataset.repeat){
+    const vid=t.dataset.repeat,L=last[vid];if(!L)return;
+    Object.entries(L.qty).forEach(([n,q])=>{order.qty[key(vid,n)]=q;if(L.units&&L.units[n])order.units[key(vid,n)]=L.units[n]});
+    delete order.sent[vid];persist();renderChips();renderList();renderDock();toast("Last order filled in");return;
+  }
+  if(t.dataset.add){
+    const vid=t.dataset.add,inp=document.querySelector(`[data-addname="${vid}"]`),n=inp.value.trim();if(!n)return;
+    const v=CATALOG.find(x=>x.id===vid);
+    if(vendorItems(v).some(g=>g.items.some(i=>i.n.toLowerCase()===n.toLowerCase()))){toast("Already in the list");return}
+    (settings.custom[vid]=settings.custom[vid]||[]).push({n,u:"kg"});save(K_SET,settings);
+    renderList();const s=document.getElementById("v-"+vid);if(s)s.scrollIntoView();toast("Added to "+v.name.replace(/\s*\(.*\)$/,""));return;
+  }
+  if(t.dataset.send){const sv=CATALOG.find(x=>x.id===t.dataset.send),sc=contactOf(sv.id);if(sc.group){const m=message(sv);let ok=false;try{const ta=document.createElement("textarea");ta.value=m;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,m.length);ok=document.execCommand("copy");ta.remove()}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(m).then(()=>{ok=true}).catch(()=>{});setTimeout(()=>toast(ok?"Order copied. In “"+sc.group+"”, hold the message box and tap Paste.":"Couldn’t copy. Use the Copy button on the card."),300)}order.sent[t.dataset.send]=true;persist();setTimeout(()=>{renderSend();renderDock()},400);return}
+  if(t.id==="shareImg"){shareImage(t);return}
+  if(t.id==="logSheet"){if(hist[order.date]){hist[order.date].logged=true;save(K_HIST,hist)}setTimeout(renderSend,400);return}
+  if(t.dataset.copy){
+    const v=CATALOG.find(x=>x.id===t.dataset.copy);
+    copyText(message(v)).then(ok=>toast(ok?"Copied. Paste it in WhatsApp.":"Couldn’t copy. Press and hold the message to select it."));return;
+  }
+  const row=t.closest(".row");if(!row)return;
+  const vid=row.dataset.v,n=row.dataset.n;
+  const v=CATALOG.find(x=>x.id===vid),it=vendorItems(v).flatMap(g=>g.items).find(i=>i.n===n);
+  if(t.hasAttribute("data-inc")||t.hasAttribute("data-dec")){
+    const s=stepFor(unitOf(vid,it));setQty(vid,n,qtyOf(vid,n)+(t.hasAttribute("data-inc")?s:-s));updateRow(row);return;
+  }
+  if(t.hasAttribute("data-unit")){
+    const cur=unitOf(vid,it),opts=it.packs?it.packs.map(p=>p[0]):UNITS,nu=opts[(opts.indexOf(cur)+1)%opts.length];
+    if(nu===defUnit(it))delete order.units[key(vid,n)];else order.units[key(vid,n)]=nu;
+    if(it.custom){it.u=nu;const c=settings.custom[vid].find(x=>x.n===n);if(c){c.u=nu;delete order.units[key(vid,n)];save(K_SET,settings)}}
+    delete order.sent[vid];persist();t.textContent=nu;t.setAttribute("aria-label",`Unit for ${n}: ${nu}. Tap to change`);return;
+  }
+  if(t.hasAttribute("data-del")){
+    settings.custom[vid]=(settings.custom[vid]||[]).filter(x=>x.n!==n);save(K_SET,settings);
+    delete order.qty[key(vid,n)];persist();renderChips();renderList();renderDock();return;
+  }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.matches(".stepper input")){
+    const row=t.closest(".row"),raw=t.value.replace(",",".");const q=parseFloat(raw);
+    setQty(row.dataset.v,row.dataset.n,isNaN(q)?0:q);row.classList.toggle("on",q>0);renderChips();renderDock();return;
+  }
+  if(t.dataset.note!==undefined){order.notes[t.dataset.note]=t.value;delete order.sent[t.dataset.note];persist();return}
+  if(t.dataset.num!==undefined){settings.numbers[t.dataset.num]=t.value;save(K_SET,settings);return}
+  if(t.id==="sName"){settings.name=t.value;save(K_SET,settings)}
+  if(t.id==="sPhone"){settings.phone=t.value;save(K_SET,settings)}
+  if(t.id==="sSum"){settings.sumNums=t.value;save(K_SET,settings)}
+  if(t.id==="sSheet"){settings.sheetUrl=t.value.trim();save(K_SET,settings)}
+  if(t.dataset.drop!==undefined){settings.drop[t.dataset.drop]=t.value;save(K_SET,settings);delete order.sent[t.dataset.drop];persist();return}
+  if(t.id==="sPlaces"){const ps=t.value.split("\n").map(x=>x.trim()).filter(Boolean);if(ps.length){settings.places=ps;save(K_SET,settings)}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.addname){e.preventDefault();document.querySelector(`[data-add="${e.target.dataset.addname}"]`).click()}});
+
+show("order");
+</script>
+</body>
+</html>
