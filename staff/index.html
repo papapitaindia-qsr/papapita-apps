@@ -222,7 +222,8 @@ function startWatch() {   // live distance while the app is open; buzzes when yo
   watchId = navigator.geolocation.watchPosition(p => {
     pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() };
     if (me && me.truckAt) {
-      const d = metres(pos, me.truckAt), near = d <= me.radius + Math.min(pos.acc, 25);
+      const d = metres(pos, me.truckAt), edge = me.radius + Math.min(pos.acc, 25);
+      const near = wasNear ? d <= edge + 20 : d <= edge;   // 20 m margin so GPS jitter doesn't buzz on and off
       if (wasNear !== null && near !== wasNear) {
         buzz([300, 120, 300]);
         if (near && me.today.state === "out") toast("You're at the truck. Check in!", 4000);
@@ -288,8 +289,20 @@ async function enablePush() {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(me.vapid) });
     await call("hr_sub", { sub: sub.toJSON() });
-    toast("Shift reminders on ✓"); render();
+    toast("Shift reminders on ✓ Sending a test…"); render(); testPush();
   } catch (e) { toast("Couldn't turn on reminders: " + (e.message || e), 4500); }
+}
+
+async function testPush() {
+  try {
+    const r = await call("hr_test_push");
+    if (r.sent) toast("Test sent. You should get a notification in a few seconds.", 4000);
+    else toast("The test didn't go through" + (r.codes && r.codes.length ? " (" + r.codes.join(", ") + ")" : "") + ". Turn reminders off and on again.", 5000);
+  } catch (e) { toast(e.code === "unknown action" ? "Reminders need the latest script. Ask Rahul." : "Couldn't send a test. Check your internet.", 4500); }
+}
+async function pushOff() {
+  const reg = await navigator.serviceWorker.getRegistration("/staff/"); const sub = reg && await reg.pushManager.getSubscription();
+  if (sub) await sub.unsubscribe(); toast("Reminders off on this phone"); render();
 }
 
 /* ---------- views ---------- */
@@ -316,7 +329,9 @@ async function vMe() {
     <div class="card">${stateLine(t)}
       <div class="nums"><div><small>Worked</small><b>${dur(t.worked)}</b></div><div><small>Breaks</small><b>${t.breaks ? dur(t.onBreak) : "–"}</b></div><div><small>${t.late ? "Late by" : "On time"}</small><b>${t.late ? dur(t.late) : t.first ? "✓" : "–"}</b></div></div></div>
     <div class="card"><h2>Today</h2>${t.events.length ? `<ul class="tl">${t.events.map(e => `<li><span class="t">${t12(e.t)}</span><span class="a">${esc(e.a)}</span><span class="m">${esc(e.d)} m away</span></li>`).join("")}</ul>` : `<p class="muted" style="margin:0">Nothing yet today.</p>`}</div>
-    ${ps === "on" ? "" : `<div class="card"><h2>Shift reminders</h2><p class="muted" style="margin:0 0 10px">Get a buzz when your shift starts, and if you forget to check out.</p><button class="btn pri" id="push">Turn on reminders</button></div>`}
+    <div class="card"><h2>Shift reminders${ps === "on" ? " · on ✓" : ""}</h2><p class="muted" style="margin:0 0 10px">A notification when your shift starts and you haven't checked in, and one if you're still checked in 15 minutes after your shift ends.${/iPhone|iPad/.test(navigator.userAgent) ? " On iPhone, open this app from your home screen for reminders." : ""}</p>
+      ${ps === "on" ? `<div class="row"><button class="btn" id="testPush">Send me a test</button><button class="btn" id="pushOff">Turn off</button></div>` : `<button class="btn pri" id="push">Turn on reminders</button>`}</div>
+    <p class="muted" style="text-align:center;margin:0 0 6px">Keep this app open while you walk up to the truck: it buzzes when you arrive or leave${"vibrate" in navigator ? "" : " (on iPhone it shows a message instead)"}.</p>
     ${me.linked ? `<p class="muted" style="text-align:center">This phone is linked to ${esc(me.name)} · since ${esc(me.linkedOn)}</p>` : ""}`;
   drawLoc();
 }
@@ -381,6 +396,8 @@ document.addEventListener("click", async ev => {
   if (t.id === "link") return linkPhone();
   if (t.id === "usePin") { if (confirm("Check in with your PIN only? Rahul will see these as PIN check-ins.")) { pinChoice = true; me.pinOnly = true; render(); } return; }
   if (t.id === "push") return enablePush();
+  if (t.id === "testPush") return testPush();
+  if (t.id === "pushOff") return pushOff();
   if (t.dataset.day) { teamDate = t.dataset.day; return vTeam(); }
   if (t.dataset.mon) { monthKey = t.dataset.mon; return vMonth(); }
   if (t.id === "setTruck") {
