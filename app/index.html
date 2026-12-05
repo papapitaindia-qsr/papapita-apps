@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<title>Papa Pita · Truck alerts</title>
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap">
+<style>
+:root{--bg:#f6f1ea;--card:#fff;--ink:#1a1410;--mut:#76695e;--line:#eadfd3;--or:#ff5a1f;--ok:#1f8a4c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif}
+.band{background:var(--or);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 24px;border-radius:0 0 26px 26px}
+.band small{font:600 15px Fredoka,sans-serif;opacity:.95}
+h1{font:700 34px/1.05 Fredoka,sans-serif;margin:12px 0 6px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin:4px 0 14px}
+.tabs button{flex:1;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:700 17px Fredoka,sans-serif;cursor:pointer}
+.tabs button.on{border-color:var(--or);color:var(--or)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{font:600 20px/1.2 Fredoka,sans-serif;margin:0 0 10px}
+ol{margin:0;padding-left:22px}ol li{margin:0 0 10px}
+b{font-weight:800}
+.dl{display:flex;align-items:center;justify-content:center;height:62px;border-radius:16px;background:var(--ok);color:#fff;font:700 20px Fredoka,sans-serif;text-decoration:none;margin:4px 0 12px}
+.muted{color:var(--mut);font-size:14px}
+.pill{display:inline-block;background:#f6f1ea;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-weight:800}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band"><small>Papa Pita · Staff</small><h1>Truck alerts</h1><div>Get a buzz when you leave the truck (start a break) and when you come back (check in).</div></header>
+<div class="wrap">
+  <div class="tabs"><button id="tA">Android</button><button id="tI">iPhone</button></div>
+
+  <section id="android">
+    <div class="card"><h2>1. Install the app</h2>
+      <a class="dl" href="/app/papapita-staff.apk" download>Download Papa Pita Staff</a>
+      <ol>
+        <li>Tap <b>Download</b>. If Chrome warns about the file, tap <b>Download anyway</b>.</li>
+        <li>Open the downloaded file. If asked, allow Chrome to <b>install unknown apps</b>, go back, and tap <b>Install</b>.</li>
+        <li>If Play Protect asks, tap <b>More details → Install anyway</b>. (It's our own app, not from the Play Store.)</li>
+      </ol></div>
+    <div class="card"><h2>2. Turn on alerts</h2>
+      <ol>
+        <li>Open <b>Papa Pita Staff</b> and tap <b>Turn on truck alerts</b>.</li>
+        <li>Allow location, then choose <b>Allow all the time</b> on the next screen.</li>
+        <li>Allow notifications.</li>
+        <li>Tap <b>Battery settings</b> and set Battery to <b>Unrestricted</b> / <b>No restrictions</b>. On Xiaomi, Oppo, Vivo and Realme phones also turn on <b>Autostart</b>.</li>
+        <li>Tap <b>Send a test alert</b>. You should feel a buzz.</li>
+      </ol>
+      <p class="muted">Alerts can take a minute or two after you cross the circle (about 100 m around the truck). Tapping an alert opens the staff app, where you check in or start a break with your fingerprint as usual.</p></div>
+  </section>
+
+  <section id="iphone" hidden>
+    <div class="card"><h2>Set this up once, standing at the truck</h2>
+      <p class="muted" style="margin-top:0">Uses the Shortcuts app that comes with every iPhone. Takes about 2 minutes. You'll make two automations: one for leaving, one for arriving.</p>
+      <h2 style="margin-top:16px">A. When you leave the truck</h2>
+      <ol>
+        <li>Open the <b>Shortcuts</b> app (search for it if you can't see it).</li>
+        <li>Tap <b>Automation</b> at the bottom, then <b>+</b> or <b>New Automation</b>.</li>
+        <li>Choose <b>Leave</b>. Tap <b>Location → Choose</b>, select <b>Current Location</b>, then <b>Done</b>. Drag the circle as small as it goes.</li>
+        <li>Set the time to <b>Time Range</b> 7 AM – 11 PM (optional, keeps nights quiet).</li>
+        <li>Select <b>Run After Confirmation</b>, then <b>Next</b>.</li>
+        <li>Tap <b>New Blank Automation</b> → <b>Add Action</b>, search <b>Open URLs</b> and pick it.</li>
+        <li>Tap <span class="pill">URL</span> and type <b>papapita.in/staff</b>. Tap <b>Done</b>.</li>
+      </ol>
+      <h2 style="margin-top:16px">B. When you arrive at the truck</h2>
+      <ol>
+        <li>Tap <b>+</b> again and choose <b>Arrive</b>.</li>
+        <li>Repeat steps 3 to 7 exactly the same way.</li>
+      </ol>
+      <p class="muted">Now when you walk away or come back, your iPhone shows a notification. Tap it to open the staff app and start your break or check in with Face ID.</p></div>
+    <div class="card"><h2>Tip</h2><p class="muted" style="margin:0">Add the staff app to your home screen too: open papapita.in/staff in Safari, tap <b>Share → Add to Home Screen</b>, open it from there and turn on <b>Shift reminders</b>.</p></div>
+  </section>
+</div>
+<script>
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function show(i){document.getElementById('iphone').hidden=!i;document.getElementById('android').hidden=i;tA.classList.toggle('on',!i);tI.classList.toggle('on',i)}
+tA.onclick=()=>show(false);tI.onclick=()=>show(true);show(ios||location.hash==='#iphone');
+</script>
+</body>
+</html>

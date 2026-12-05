@@ -331,7 +331,7 @@ async function vMe() {
     <div class="card"><h2>Today</h2>${t.events.length ? `<ul class="tl">${t.events.map(e => `<li><span class="t">${t12(e.t)}</span><span class="a">${esc(e.a)}</span><span class="m">${esc(e.d)} m away</span></li>`).join("")}</ul>` : `<p class="muted" style="margin:0">Nothing yet today.</p>`}</div>
     <div class="card"><h2>Shift reminders${ps === "on" ? " · on ✓" : ""}</h2><p class="muted" style="margin:0 0 10px">A notification when your shift starts and you haven't checked in, and one if you're still checked in 15 minutes after your shift ends.${/iPhone|iPad/.test(navigator.userAgent) ? " On iPhone, open this app from your home screen for reminders." : ""}</p>
       ${ps === "on" ? `<div class="row"><button class="btn" id="testPush">Send me a test</button><button class="btn" id="pushOff">Turn off</button></div>` : `<button class="btn pri" id="push">Turn on reminders</button>`}</div>
-    <p class="muted" style="text-align:center;margin:0 0 6px">Keep this app open while you walk up to the truck: it buzzes when you arrive or leave${"vibrate" in navigator ? "" : " (on iPhone it shows a message instead)"}.</p>
+    <div class="card"><h2>Truck alerts</h2><p class="muted" style="margin:0 0 10px">Get a buzz when you leave the truck (start a break) and when you come back, even with this app closed.</p><a class="btn pri" href="/app/" style="display:inline-flex;align-items:center;text-decoration:none">Set up truck alerts</a></div>
     ${me.linked ? `<p class="muted" style="text-align:center">This phone is linked to ${esc(me.name)} · since ${esc(me.linkedOn)}</p>` : ""}`;
   drawLoc();
 }
